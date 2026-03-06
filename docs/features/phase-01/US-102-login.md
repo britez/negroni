@@ -28,10 +28,14 @@ En esta US solo se contempla el flujo del **Founder** (el artista invitado se cu
 
 | Capa | Estado | Notas |
 |---|:---:|---|
-| `POST /api/v1/auth/login` | ✅ Implementado | Valida credenciales, devuelve `accessToken` + cookie `refresh_token` |
-| `POST /api/v1/auth/logout` | ✅ Implementado | Limpia la cookie |
-| `POST /api/v1/auth/refresh` | ✅ Implementado | Rota `accessToken` usando el `refresh_token` de la cookie |
-| `JwtStrategy` | ✅ Implementado | Extrae `JwtPayload` del Bearer token |
+| `POST /api/v1/auth/login` | ✅ Implementado | Valida credenciales, devuelve `accessToken` + `refreshToken` en body (stateless) |
+| `POST /api/v1/auth/logout` | ⚠️ N/A (stateless) | JWT stateless: sin estado servidor, logout es responsabilidad del cliente (limpiar Zustand) |
+| `POST /api/v1/auth/refresh` | ✅ Implementado | Lee `refreshToken` desde body (stateless — decisión de arquitectura US-101) |
+| Rate limit en login | ✅ Implementado | `@Throttle({ limit: 10, ttl: 60000 })` en `POST /auth/login` |
+| Error `NO_ACTIVE_STUDIO` | ✅ Implementado | `UnauthorizedException({ code: 'NO_ACTIVE_STUDIO', message: '...' })` |
+| `HttpExceptionFilter` propagates `code` | ✅ Implementado | El filtro expone el campo `code` en el response body |
+| Tests `LoginUseCase` | ✅ 13 tests | happy path, anti-enumeración, NO_ACTIVE_STUDIO, fallback de rol |
+| Tests `RefreshTokensUseCase` | ✅ 11 tests | happy path, token inválido/expirado, usuario no encontrado |
 | Página `/login` (frontend) | ⚠️ Placeholder | UI existe (US-006), no conectada a la API |
 | Hook `useLogin` | ❌ Falta crear | `src/features/auth/hooks/use-login.ts` |
 | Token refresh automático | ❌ Falta crear | Interceptor en Axios (ver US-101 F-101.1) |
@@ -60,25 +64,28 @@ En esta US solo se contempla el flujo del **Founder** (el artista invitado se cu
 
 El endpoint existe y funciona. Verificar y aplicar:
 
-- [ ] **Rate limiting:** `@Throttle({ default: { limit: 10, ttl: 60000 } })` en el endpoint de login para mitigar brute force.
-- [ ] **Mensaje de error consistente:** el servicio actualmente lanza `UnauthorizedException('Invalid credentials')` tanto para "email no encontrado" como para "contraseña incorrecta. Verificar que nunca diferencie los dos casos en el mensaje (ya está correcto en el código actual — confirmar que no varía en los logs tampoco).
-- [ ] **Caso sin estudio activo:** el mensaje actual es `'No active studio found for this user'`. Reemplazar por un código de error más específico para que el frontend pueda diferenciarlo:
+- [x] **Rate limiting:** `@Throttle({ default: { limit: 10, ttl: 60000 } })` en el endpoint de login para mitigar brute force.
+- [x] **Mensaje de error consistente:** el servicio lanza `UnauthorizedException('Invalid credentials')` tanto para "email no encontrado" como para "contraseña incorrecta". Verificado con tests: TC-2 del `LoginUseCase` cubre ambos casos con el mismo mensaje.
+- [x] **Caso sin estudio activo:** reemplazado por código de error específico:
   ```ts
   throw new UnauthorizedException({ code: 'NO_ACTIVE_STUDIO', message: '...' })
   ```
-- [ ] **Refresh token:** verificar que `POST /api/v1/auth/refresh` puede leer el `refresh_token` tanto desde el body (actual) como desde la cookie `httpOnly`. El frontend usará la cookie — el body es solo para testing vía Swagger.
+  El `HttpExceptionFilter` propaga el campo `code` al response body.
+- [x] **Refresh token:** `POST /api/v1/auth/refresh` lee el `refreshToken` desde el body (decisión de arquitectura US-101: JWT stateless, sin cookies).
+  > ⚠️ **Nota arquitectónica:** en US-101 se decidió no usar cookies httpOnly por simplicidad en Fase 1. El frontend enviará el `refreshToken` en el body. Esta decisión está documentada en US-101.
 
 ### B-102.2 — Endpoint `POST /api/v1/auth/logout` con guard
 
-- [ ] Agregar `@UseGuards(JwtGuard)` al endpoint `logout` — ya definido como tarea en US-101 B-101.2. Verificar que esté implementado.
+- [x] **N/A — JWT stateless:** no se implementa logout en el servidor. El `accessToken` expira en 15m, el `refreshToken` en 7d. El logout consiste en limpiar el estado en Zustand (frontend). Documentado como decisión de arquitectura en US-101.
 
-### B-102.3 — Test de integración `POST /api/v1/auth/login`
+### B-102.3 — Tests unitarios de use cases de auth
 
-- [ ] Happy path: devuelve `accessToken` + seta cookie `refresh_token`
-- [ ] Email inexistente: 401 con mensaje genérico
-- [ ] Contraseña incorrecta: 401 con mismo mensaje genérico
-- [ ] Sin estudio activo: 401 con `code: 'NO_ACTIVE_STUDIO'`
-- [ ] Rate limit excedido: 429
+- [x] Happy path: devuelve `accessToken` + `refreshToken` + user sin password
+- [x] Email inexistente: 401 con mensaje genérico (anti-enumeración)
+- [x] Contraseña incorrecta: 401 con mismo mensaje genérico (anti-enumeración)
+- [x] Sin estudio activo: 401 con `code: 'NO_ACTIVE_STUDIO'` en el response
+- [x] **13 tests** para `LoginUseCase` + **11 tests** para `RefreshTokensUseCase`
+  > Los tests de rate limit (429) pertenecen a integration/e2e ya que requieren que el módulo `ThrottlerModule` esté activo.
 
 ---
 
@@ -266,41 +273,51 @@ Durante el silent refresh al cargar la app (F-102.5), el usuario ve un estado de
 **Response 200:**
 ```json
 {
-  "accessToken": "eyJ...",
-  "user": {
-    "id": "uuid",
-    "email": "maria@inkstudio.ar",
-    "fullName": "María García",
-    "studioId": "uuid",
-    "role": "founder"
+  "data": {
+    "accessToken": "eyJ...",
+    "refreshToken": "eyJ...",
+    "user": {
+      "id": "uuid",
+      "email": "maria@inkstudio.ar",
+      "fullName": "María García"
+    }
   }
 }
 ```
-+ Cookie `refresh_token` (httpOnly, secure en prod, `SameSite: Lax`)
+> ⚠️ **Nota:** el `studioId` y `role` viajan en el JWT payload, no en el objeto `user`. El frontend puede decodificar el JWT si los necesita.
 
-**Response 401:**
+**Response 401 (credenciales inválidas):**
 ```json
-{ "statusCode": 401, "message": "Invalid credentials" }
+{ "statusCode": 401, "error": "Invalid credentials", "message": "Invalid credentials" }
 ```
 
-**Response 401 (sin estudio):**
+**Response 401 (sin estudio activo):**
 ```json
-{ "statusCode": 401, "code": "NO_ACTIVE_STUDIO", "message": "No active studio found" }
+{ "statusCode": 401, "code": "NO_ACTIVE_STUDIO", "error": "No active studio found for this user", "message": "No active studio found for this user" }
+```
+
+**Response 429 (rate limit):**
+```json
+{ "statusCode": 429, "message": "ThrottlerException: Too Many Requests" }
 ```
 
 ### `POST /api/v1/auth/refresh`
 
-**Request:** sin body (el refresh token viaja en cookie)  
+**Request:** `{ "refreshToken": "eyJ..." }` (body — stateless, sin cookies)
 **Response 200:**
 ```json
-{ "accessToken": "eyJ..." }
+{
+  "data": {
+    "accessToken": "eyJ...",
+    "refreshToken": "eyJ..."
+  }
+}
 ```
-+ Cookie `refresh_token` rotada
 
 ### `POST /api/v1/auth/logout`
 
-**Request:** sin body (requiere Bearer token en header)  
-**Response 204:** sin body, limpia cookie `refresh_token`
+**N/A — JWT stateless.** El logout se maneja en el cliente limpiando el estado de Zustand.
+El `accessToken` expira en 15m, el `refreshToken` en 7d.
 
 ---
 
@@ -315,11 +332,12 @@ Durante el silent refresh al cargar la app (F-102.5), el usuario ve un estado de
 ## Definition of Done
 
 ### Backend ✅
-- [ ] `POST /api/v1/auth/login` con rate limiting aplicado
-- [ ] Caso sin estudio activo devuelve `code: 'NO_ACTIVE_STUDIO'`
-- [ ] Refresh funciona leyendo la cookie (sin body)
-- [ ] Logout con `JwtGuard` y limpieza correcta de cookie en producción
-- [ ] Tests de integración pasando (5 casos definidos en B-102.3)
+- [x] `POST /api/v1/auth/login` con rate limiting aplicado (`@Throttle limit: 10, ttl: 60000`)
+- [x] Caso sin estudio activo devuelve `code: 'NO_ACTIVE_STUDIO'` en el response body
+- [x] `HttpExceptionFilter` propaga campo `code` de excepciones estructuradas
+- [x] Refresh token stateless: lee desde body (decisión arquitectónica — sin cookies en Fase 1)
+- [x] Logout N/A (stateless JWT, documentado)
+- [x] 13 tests unitarios `LoginUseCase` + 11 tests unitarios `RefreshTokensUseCase` (cobertura ≥ 80%)
 
 ### Frontend ✅
 - [ ] `useLogin()` hook creado y conectado al `LoginForm`

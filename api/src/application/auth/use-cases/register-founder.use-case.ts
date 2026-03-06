@@ -15,8 +15,8 @@ import { UserAlreadyExistsException } from '@/domain/users/user.exceptions';
 import { StudioSlugAlreadyExistsException } from '@/domain/studios/studio.exceptions';
 import { AppConfig } from '@/config/configuration';
 import { StudioRole } from '@/common/enums/studio-role.enum';
-import { JwtPayload } from '@/common/decorators/current-user.decorator';
 import { UseCase } from '@/common/domain';
+import { AuthTokens, issueAuthTokens } from '../issue-auth-tokens.helper';
 
 export interface RegisterFounderInput {
   email: string;
@@ -26,15 +26,9 @@ export interface RegisterFounderInput {
   studioSlug: string;
 }
 
-export interface RegisterFounderOutput {
-  accessToken: string;
-  refreshToken: string;
-  user: Omit<User, 'password'>;
-}
-
 @Injectable()
 export class RegisterFounderUseCase
-  implements UseCase<RegisterFounderInput, RegisterFounderOutput>
+  implements UseCase<RegisterFounderInput, AuthTokens>
 {
   constructor(
     @Inject(USER_REPOSITORY)
@@ -47,7 +41,7 @@ export class RegisterFounderUseCase
     private readonly config: ConfigService<AppConfig>,
   ) {}
 
-  async execute(input: RegisterFounderInput): Promise<RegisterFounderOutput> {
+  async execute(input: RegisterFounderInput): Promise<AuthTokens> {
     // 1. Check email uniqueness
     const existing = await this.userRepository.findByEmail(input.email);
     if (existing) throw new UserAlreadyExistsException(input.email);
@@ -100,30 +94,6 @@ export class RegisterFounderUseCase
     );
 
     // 5. Issue tokens
-    return this.issueTokens(user, studio.id);
-  }
-
-  private issueTokens(user: User, studioId: string): RegisterFounderOutput {
-    const jwtConfig = this.config.get('jwt', { infer: true });
-
-    const payload: JwtPayload = { sub: user.id, studioId, role: StudioRole.FOUNDER };
-
-    const accessToken = this.jwtService.sign(payload, {
-      secret: jwtConfig?.secret ?? '',
-      expiresIn: jwtConfig?.expiresIn ?? '15m',
-    });
-
-    const refreshToken = this.jwtService.sign(payload, {
-      secret: jwtConfig?.refreshSecret ?? '',
-      expiresIn: jwtConfig?.refreshExpiresIn ?? '7d',
-    });
-
-    const { password: _password, ...safeUser } = user;
-
-    return {
-      accessToken,
-      refreshToken,
-      user: safeUser as Omit<User, 'password'>,
-    };
+    return issueAuthTokens(user, studio.id, StudioRole.FOUNDER, this.jwtService, this.config);
   }
 }

@@ -10,8 +10,9 @@ import {
 import { ApiOperation, ApiResponse, ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { Response } from 'express';
-import { AuthService } from '@/application/auth/auth.service';
 import { RegisterFounderUseCase } from '@/application/auth/use-cases/register-founder.use-case';
+import { LoginUseCase } from '@/application/auth/use-cases/login.use-case';
+import { RefreshTokensUseCase } from '@/application/auth/use-cases/refresh-tokens.use-case';
 import { JwtGuard } from '@/common/guards/jwt.guard';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -21,8 +22,9 @@ import { RefreshTokenDto } from './dto/refresh-token.dto';
 @Controller('auth')
 export class AuthController {
   constructor(
-    private readonly authService: AuthService,
     private readonly registerFounderUseCase: RegisterFounderUseCase,
+    private readonly loginUseCase: LoginUseCase,
+    private readonly refreshTokensUseCase: RefreshTokensUseCase,
   ) {}
 
   @ApiOperation({ summary: 'Register a new founder and their studio' })
@@ -52,7 +54,10 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @Post('login')
   async login(@Body() dto: LoginDto, @Res({ passthrough: true }) res: Response) {
-    const tokens = await this.authService.login(dto.email, dto.password);
+    const tokens = await this.loginUseCase.execute({
+      email: dto.email,
+      password: dto.password,
+    });
 
     this.setRefreshCookie(res, tokens.refreshToken);
 
@@ -69,7 +74,9 @@ export class AuthController {
     @Body() dto: RefreshTokenDto,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const tokens = await this.authService.refreshTokens(dto.refreshToken);
+    const tokens = await this.refreshTokensUseCase.execute({
+      refreshToken: dto.refreshToken,
+    });
 
     this.setRefreshCookie(res, tokens.refreshToken);
 

@@ -52,8 +52,9 @@ import { FindInventoryByStudioUseCase } from './application/inventory/use-cases/
 import { UpdateInventoryItemUseCase } from './application/inventory/use-cases/update-inventory-item.use-case';
 
 // ── Application Services ────────────────────────────────────────────────────
-import { AuthService } from './application/auth/auth.service';
 import { RegisterFounderUseCase } from './application/auth/use-cases/register-founder.use-case';
+import { LoginUseCase } from './application/auth/use-cases/login.use-case';
+import { RefreshTokensUseCase } from './application/auth/use-cases/refresh-tokens.use-case';
 import { UsersService } from './application/users/users.service';
 import { StudiosService } from './application/studios/studios.service';
 
@@ -99,6 +100,8 @@ const USE_CASES = [
   UpdateInventoryItemUseCase,
   // Auth
   RegisterFounderUseCase,
+  LoginUseCase,
+  RefreshTokensUseCase,
 ];
 
 /**
@@ -128,7 +131,6 @@ const USE_CASES = [
   ],
   providers: [
     ...USE_CASES,
-    AuthService,
     UsersService, // TODO: remove thin facade once all consumers use use cases directly
     StudiosService, // TODO: remove thin facade once all consumers use use cases directly
     NotificationsService,
@@ -136,7 +138,6 @@ const USE_CASES = [
   ],
   exports: [
     ...USE_CASES,
-    AuthService,
     UsersService,
     StudiosService,
     NotificationsService,

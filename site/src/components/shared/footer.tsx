@@ -18,7 +18,7 @@ export function Footer() {
               <span aria-hidden="true">🍸</span>
               <span className="text-amber-500">negroni</span>
             </a>
-            <p className="text-sm text-zinc-500">ERP para estudios de tatuaje</p>
+            <p className="text-sm text-zinc-500">La plataforma para estudios de tatuaje</p>
           </div>
 
           {/* Legal links */}

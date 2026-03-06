@@ -114,7 +114,7 @@ describe('HeroSection', () => {
   describe('visual', () => {
     it('renders the HeroVisual component (dashboard mock)', () => {
       render(<HeroSection />)
-      expect(screen.getByText('negroni.app — dashboard')).toBeInTheDocument()
+      expect(screen.getByText('🍸 negroni.app — dashboard')).toBeInTheDocument()
     })
   })
 

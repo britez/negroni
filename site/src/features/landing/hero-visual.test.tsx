@@ -19,7 +19,7 @@ describe('HeroVisual', () => {
   describe('window bar', () => {
     it('renders the window title text', () => {
       render(<HeroVisual />)
-      expect(screen.getByText('negroni.app — dashboard')).toBeInTheDocument()
+      expect(screen.getByText('🍸 negroni.app — dashboard')).toBeInTheDocument()
     })
 
     it('renders the three window control circles', () => {

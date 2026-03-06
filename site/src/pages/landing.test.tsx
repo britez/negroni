@@ -38,6 +38,11 @@ describe('LandingPage', () => {
       expect(document.getElementById('testimonials')).toBeInTheDocument()
     })
 
+    it('renders the FaqSection', () => {
+      renderWithQuery(<LandingPage />)
+      expect(document.getElementById('faq')).toBeInTheDocument()
+    })
+
     it('renders the EarlyAccessSection', () => {
       renderWithQuery(<LandingPage />)
       expect(document.getElementById('early-access')).toBeInTheDocument()

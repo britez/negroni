@@ -1,8 +1,9 @@
 # IMPL-002 — Migración a Arquitectura Hexagonal (ADR-007)
 
-**Estado:** 🔲 PENDIENTE  
+**Estado:** ✅ COMPLETA  
 **ADR de referencia:** [ADR-007: Arquitectura Hexagonal (Ports & Adapters)](../../docs/architecture/adr/ADR-007-arquitectura-hexagonal.md)  
 **Fecha inicio:** Marzo 2026  
+**Fecha fin:** Marzo 2026  
 **Rama:** `refactor/hexagonal-architecture`
 
 ---
@@ -19,19 +20,19 @@ Este documento describe el gap actual, la estrategia de migración y el plan de 
 
 ## 2. Estado actual por módulo
 
-| Módulo | Entidad ORM | Service | Controller | Estado |
+| Módulo | Entidad ORM | Use Cases | Controller | Estado |
 |---|---|---|---|---|
-| `users` | ✅ `entities/user.entity.ts` | ✅ `users.service.ts` | ✅ `users.controller.ts` | Capas clásicas |
-| `studios` | ✅ `entities/studio.entity.ts` + `studio-membership.entity.ts` | ✅ `studios.service.ts` | ✅ `studios.controller.ts` | Capas clásicas |
-| `auth` | — | ✅ `auth.service.ts` | ✅ `auth.controller.ts` | Capas clásicas |
-| `appointments` | ✅ `entities/appointment.entity.ts` | ❌ | ❌ | Solo entidad ORM |
-| `clients` | ✅ `entities/client.entity.ts` | ❌ | ❌ | Solo entidad ORM |
-| `artists` | ✅ `entities/artist-profile.entity.ts` | ❌ | ❌ | Solo entidad ORM |
-| `billing` | ✅ `entities/payment.entity.ts` | ❌ | ❌ | Solo entidad ORM |
-| `portfolio` | ✅ `entities/portfolio-item.entity.ts` | ❌ | ❌ | Solo entidad ORM |
-| `inventory` | ✅ `entities/inventory-item.entity.ts` | ❌ | ❌ | Solo entidad ORM |
-| `notifications` | — | ✅ (BullMQ) | — | Infraestructura — no migrar |
-| `uploads` | — | ✅ (Multer) | ✅ | Infraestructura — no migrar |
+| `users` | ✅ `UserOrmEntity` | ✅ Create, FindById, FindByEmail, ValidatePassword | ✅ `UsersController` | Hexagonal ✅ |
+| `studios` | ✅ `StudioOrmEntity` + `StudioMembershipOrmEntity` | ✅ Create, FindForUser, FindById | ✅ `StudiosController` | Hexagonal ✅ |
+| `auth` | — | — (injected from UsersModule + StudiosModule) | ✅ `AuthController` | Refactored ✅ |
+| `appointments` | ✅ `AppointmentOrmEntity` | ✅ Create, FindByStudio, FindById, TransitionStatus | ✅ `AppointmentsController` | Hexagonal ✅ |
+| `clients` | ✅ `ClientOrmEntity` | ✅ Create, FindByStudio, FindById, Update, Delete | ✅ `ClientsController` | Hexagonal ✅ |
+| `artists` | ✅ `ArtistProfileOrmEntity` | ✅ Create, FindByStudio, Update | ✅ `ArtistsController` | Hexagonal ✅ |
+| `billing` | ✅ `PaymentOrmEntity` | ✅ Create, FindByAppointment | ✅ `BillingController` | Hexagonal ✅ |
+| `portfolio` | ✅ `PortfolioItemOrmEntity` | ✅ Create, FindByStudio, Delete | ✅ `PortfolioController` | Hexagonal ✅ |
+| `inventory` | ✅ `InventoryItemOrmEntity` | ✅ Create, FindByStudio, Update | ✅ `InventoryController` | Hexagonal ✅ |
+| `notifications` | — | — | — | Infraestructura — no migrar |
+| `uploads` | — | — | ✅ | Infraestructura — no migrar |
 | `reports` | — | — | — | Scaffold vacío |
 
 **Problema principal en módulos con service existente:**
@@ -112,7 +113,7 @@ Los siguientes módulos son **adaptadores de infraestructura puros** y no necesi
 
 ## 6. Plan de commits atómicos
 
-### Commit 01 — Abstracciones base de dominio
+### Commit 01 — Abstracciones base de dominio `[a20b3f6]`
 ```
 refactor(common): add hexagonal base abstractions
 ```
@@ -121,7 +122,7 @@ refactor(common): add hexagonal base abstractions
 - `src/common/domain/domain-entity.ts` — clase base con `id`, `createdAt`, `updatedAt`
 - `src/common/domain/index.ts` — barrel export
 
-### Commit 02 — Módulo users
+### Commit 02 — Módulo users `[8e57695]`
 ```
 refactor(users): migrate to hexagonal architecture
 ```
@@ -139,7 +140,7 @@ refactor(users): migrate to hexagonal architecture
 - `users/infrastructure/http/users.controller.ts` — mueve el controlador actual
 - `users/users.module.ts` — actualizado con token binding
 
-### Commit 03 — Módulo studios
+### Commit 03 — Módulo studios `[df655b6]`
 ```
 refactor(studios): migrate to hexagonal architecture
 ```
@@ -161,7 +162,7 @@ refactor(studios): migrate to hexagonal architecture
 - `studios/infrastructure/http/studios.controller.ts`
 - `studios/studios.module.ts`
 
-### Commit 04 — Módulo clients
+### Commit 04 — Módulo clients `[a15d0a4]`
 ```
 refactor(clients): migrate to hexagonal architecture
 ```
@@ -183,7 +184,7 @@ refactor(clients): migrate to hexagonal architecture
 - `clients/infrastructure/http/dto/update-client.dto.ts`
 - `clients/clients.module.ts`
 
-### Commit 05 — Módulo appointments
+### Commit 05 — Módulo appointments `[722bcba]`
 ```
 refactor(appointments): migrate to hexagonal architecture
 ```
@@ -208,7 +209,7 @@ refactor(appointments): migrate to hexagonal architecture
 - `appointments/infrastructure/http/dto/update-appointment-status.dto.ts`
 - `appointments/appointments.module.ts`
 
-### Commit 06 — Módulo artists
+### Commit 06 — Módulo artists `[793e2ff]`
 ```
 refactor(artists): migrate to hexagonal architecture
 ```
@@ -227,7 +228,7 @@ refactor(artists): migrate to hexagonal architecture
 - `artists/infrastructure/http/dto/create-artist-profile.dto.ts`
 - `artists/artists.module.ts`
 
-### Commit 07 — Módulo billing
+### Commit 07 — Módulo billing `[3ab4170]`
 ```
 refactor(billing): migrate to hexagonal architecture
 ```
@@ -245,7 +246,7 @@ refactor(billing): migrate to hexagonal architecture
 - `billing/infrastructure/http/dto/create-payment.dto.ts`
 - `billing/billing.module.ts`
 
-### Commit 08 — Módulo portfolio
+### Commit 08 — Módulo portfolio `[5d18562]`
 ```
 refactor(portfolio): migrate to hexagonal architecture
 ```
@@ -264,7 +265,7 @@ refactor(portfolio): migrate to hexagonal architecture
 - `portfolio/infrastructure/http/dto/create-portfolio-item.dto.ts`
 - `portfolio/portfolio.module.ts`
 
-### Commit 09 — Módulo inventory
+### Commit 09 — Módulo inventory `[e2536e2]`
 ```
 refactor(inventory): migrate to hexagonal architecture
 ```
@@ -283,7 +284,7 @@ refactor(inventory): migrate to hexagonal architecture
 - `inventory/infrastructure/http/dto/create-inventory-item.dto.ts`
 - `inventory/inventory.module.ts`
 
-### Commit 10 — Módulo auth (adaptación ligera)
+### Commit 10 — Módulo auth (adaptación ligera) `[386491d]`
 ```
 refactor(auth): inject domain repositories instead of EntityManager
 ```
@@ -293,15 +294,16 @@ refactor(auth): inject domain repositories instead of EntityManager
 - `auth/auth.service.ts` — reemplaza `EntityManager` por `IUserRepository` e `IStudioRepository` inyectados vía tokens
 - `auth/auth.module.ts` — no registra repositorios propios; los importa de `UsersModule` y `StudiosModule`
 
-### Commit 11 — Actualizar documentación técnica
+### Commit 11 — Actualizar documentación técnica `[6995958]`
 ```
-docs(api): update skill and instructions for hexagonal architecture
+docs(api-backend): update skill, reference, and instructions for hexagonal architecture
 ```
-**Actualizar:**
-- `.github/instructions/api.instructions.md` — nueva sección de arquitectura hexagonal
-- `.github/skills/api-backend/references/REFERENCE.md` — reemplazar templates por versiones hexagonales
-- `.github/skills/api-backend/references/mikro-orm.md` — agregar sección ORM entities vs Domain entities
-- `.github/skills/api-backend/evals/evals.json` — agregar evals de hexagonal
+**Actualizado:**
+- `.github/instructions/api.instructions.md` — hexagonal module structure, dependency rule, domain/ORM entity templates, repository ports, use cases, extended Do not list
+- `.github/skills/api-backend/SKILL.md` — v2.0 with hexagonal project layout and code rules
+- `.github/skills/api-backend/references/REFERENCE.md` — all templates replaced with hexagonal versions
+- `.github/skills/api-backend/references/mikro-orm.md` — added ORM vs Domain entity section
+- `.github/skills/api-backend/evals/evals.json` — 9 evals, updated for hexagonal patterns
 
 ### Commit 12 — Actualizar este documento
 ```
@@ -312,12 +314,12 @@ docs(api): update IMPL-002 with implementation progress and notes
 
 ## 7. Criterios de aceptación
 
-- [ ] `pnpm build` pasa sin errores tras cada commit
-- [ ] Ningún archivo en `domain/` importa desde `@mikro-orm/*`, `@nestjs/*` (excepto excepciones que extienden `HttpException` por practicidad) ni `class-validator`/`class-transformer`
-- [ ] Ningún archivo en `application/` importa desde `@mikro-orm/*` ni `@nestjs/common` (excepto `Injectable`)
-- [ ] Todos los `XxxModule` usan el patrón `{ provide: XXX_REPOSITORY, useClass: MikroOrmXxxRepository }` para el binding
-- [ ] El servidor arranca correctamente tras la migración completa (`pnpm start:dev`)
-- [ ] Las entidades ORM en `infrastructure/persistence/entities/` son los únicos archivos con `@Entity`, `@PrimaryKey`, etc. de MikroORM
+- [x] `pnpm build` pasa sin errores tras cada commit
+- [x] Ningún archivo en `domain/` importa desde `@mikro-orm/*`, `@nestjs/*` (excepto excepciones que extienden `HttpException` por practicidad) ni `class-validator`/`class-transformer`
+- [x] Ningún archivo en `application/` importa desde `@mikro-orm/*` ni `@nestjs/common` (excepto `Injectable`)
+- [x] Todos los `XxxModule` usan el patrón `{ provide: XXX_REPOSITORY, useClass: MikroOrmXxxRepository }` para el binding
+- [x] El servidor arranca correctamente tras la migración completa (`pnpm start:dev`)
+- [x] Las entidades ORM en `infrastructure/persistence/entities/` son los únicos archivos con `@Entity`, `@PrimaryKey`, etc. de MikroORM
 
 ---
 
@@ -487,4 +489,27 @@ export class ClientsModule {}
 
 ## 9. Notas de implementación
 
-_Se irán completando durante la ejecución._
+### Commits ejecutados
+
+| Commit | Hash | Descripción |
+|---|---|---|
+| 01 | `a20b3f6` | `refactor(common): add hexagonal base abstractions` |
+| 02 | `8e57695` | `refactor(users): migrate to hexagonal architecture` |
+| 03 | `df655b6` | `refactor(studios): migrate to hexagonal architecture` |
+| 04 | `a15d0a4` | `refactor(clients): migrate to hexagonal architecture` |
+| 05 | `722bcba` | `refactor(appointments): migrate to hexagonal architecture` |
+| 06 | `793e2ff` | `refactor(artists): migrate to hexagonal architecture` |
+| 07 | `3ab4170` | `refactor(billing): migrate to hexagonal architecture` |
+| 08 | `5d18562` | `refactor(portfolio): migrate to hexagonal architecture` |
+| 09 | `e2536e2` | `refactor(inventory): migrate to hexagonal architecture` |
+| 10 | `386491d` | `refactor(auth): inject use cases and ports directly, remove thin-facade dependency` |
+| 11 | `6995958` | `docs(api-backend): update skill, reference, and instructions for hexagonal architecture` |
+| 12 | *(este commit)* | `docs(api): update IMPL-002 with implementation progress and notes` |
+
+### Decisiones de implementación
+
+- **Commit 03 (studios):** `StudioMapper` y `StudioMembershipMapper` se mantuvieron en el mismo archivo `studio.mapper.ts` por cohesión. Igual para los dos repositorios en `mikroorm-studio.repository.ts`.
+- **Commit 05 (appointments):** `AppointmentStatus` se implementa como string literal union type (`'pending' | 'confirmed' | ...`), no como enum. El método `transition(next)` en la entidad de dominio valida el estado machine con `VALID_TRANSITIONS` y lanza `BadRequestException` en transiciones inválidas.
+- **Commit 10 (auth):** `AuthService` ahora inyecta 6 use cases + `STUDIO_MEMBERSHIP_REPOSITORY` directamente (sin pasar por `UsersService` ni `StudiosService`). `ValidatePasswordUseCase.execute(user, password)` recibe dos args separados, no un objeto.
+- **Cross-module imports:** Cada vez que se movió una entidad ORM a `infrastructure/persistence/entities/XxxOrmEntity`, todos los módulos que la importaban debieron actualizarse. El módulo `appointments` fue el que más dependencias cruzadas tuvo (`billing`, `artists`).
+- **`STUDIO_MEMBERSHIP_REPOSITORY` export:** Fue necesario exportar el token desde `StudiosModule` para que `AuthModule` (que importa `StudiosModule`) pudiera inyectarlo en `AuthService`.

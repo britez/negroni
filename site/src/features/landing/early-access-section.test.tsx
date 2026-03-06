@@ -17,10 +17,10 @@ describe('EarlyAccessSection', () => {
     expect(document.getElementById('early-access')).toBeInTheDocument()
   })
 
-  it('has an accent gradient background', () => {
+  it('has dark background matching other sections', () => {
     renderWithQuery(<EarlyAccessSection />)
     const section = document.getElementById('early-access')
-    expect(section?.className).toContain('from-amber-500/10')
+    expect(section?.className).toContain('bg-zinc-950')
   })
 
   it('renders headline "Sé el primero en probar Negroni"', () => {

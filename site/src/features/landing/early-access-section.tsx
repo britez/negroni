@@ -5,7 +5,7 @@ export function EarlyAccessSection() {
     <section
       id="early-access"
       aria-labelledby="early-access-headline"
-      className="bg-gradient-to-b from-amber-500/10 to-zinc-950 py-24 lg:py-32"
+      className="bg-zinc-950 py-24 lg:py-32"
     >
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <h2

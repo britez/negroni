@@ -17,6 +17,7 @@ import {
   IStudioMembershipRepository,
   STUDIO_MEMBERSHIP_REPOSITORY,
 } from '@/domain/studios/studio.repository.port';
+import { StudioSlugAlreadyExistsException } from '@/domain/studios/studio.exceptions';
 import { AppConfig } from '@/config/configuration';
 import { StudioRole } from '@/common/enums/studio-role.enum';
 import { JwtPayload } from '@/common/decorators/current-user.decorator';
@@ -56,7 +57,21 @@ export class AuthService {
     }
 
     const user = await this.createUserUseCase.execute({ email, password, fullName });
-    const studio = await this.createStudioUseCase.execute({ name: studioName, slug: studioSlug, founder: user });
+
+    let slug = studioSlug;
+    let studio!: Awaited<ReturnType<typeof this.createStudioUseCase.execute>>;
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      try {
+        studio = await this.createStudioUseCase.execute({ name: studioName, slug, founder: user });
+        break;
+      } catch (e) {
+        if (e instanceof StudioSlugAlreadyExistsException && attempt < 5) {
+          slug = `${studioSlug}-${attempt + 1}`;
+        } else {
+          throw e;
+        }
+      }
+    }
 
     return this.generateTokens(user, studio.id, StudioRole.FOUNDER);
   }

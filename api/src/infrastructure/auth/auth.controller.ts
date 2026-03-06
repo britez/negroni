@@ -5,10 +5,13 @@ import {
   HttpCode,
   HttpStatus,
   Res,
+  UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiTags, ApiBearerAuth } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { Response } from 'express';
 import { AuthService } from '@/application/auth/auth.service';
+import { JwtGuard } from '@/common/guards/jwt.guard';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
@@ -19,6 +22,10 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @ApiOperation({ summary: 'Register a new founder and their studio' })
+  @ApiResponse({ status: 201, description: 'Founder registered. Returns accessToken + user (no password).' })
+  @ApiResponse({ status: 400, description: 'Validation error — check password strength, email format or slug format.' })
+  @ApiResponse({ status: 409, description: 'Email already registered or slug could not be auto-resolved after 5 attempts.' })
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('register')
   async register(@Body() dto: RegisterDto, @Res({ passthrough: true }) res: Response) {
     const tokens = await this.authService.register(
@@ -68,6 +75,8 @@ export class AuthController {
   }
 
   @ApiOperation({ summary: 'Logout — clear refresh token cookie' })
+  @ApiBearerAuth('access-token')
+  @UseGuards(JwtGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
   @Post('logout')
   logout(@Res({ passthrough: true }) res: Response): void {

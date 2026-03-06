@@ -1,4 +1,4 @@
-import { IsEmail, IsString, MinLength, MaxLength } from 'class-validator';
+import { IsEmail, IsString, Matches, MinLength, MaxLength } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class RegisterDto {
@@ -10,6 +10,8 @@ export class RegisterDto {
   @IsString()
   @MinLength(8)
   @MaxLength(72) // bcrypt max
+  @Matches(/[A-Z]/, { message: 'Password must contain at least one uppercase letter' })
+  @Matches(/[0-9]/, { message: 'Password must contain at least one number' })
   password!: string;
 
   @ApiProperty({ example: 'María García' })
@@ -28,5 +30,6 @@ export class RegisterDto {
   @IsString()
   @MinLength(2)
   @MaxLength(80)
+  @Matches(/^[a-z0-9-]+$/, { message: 'Slug must only contain lowercase letters, numbers and hyphens' })
   studioSlug!: string;
 }

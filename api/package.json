@@ -17,7 +17,12 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json"
+    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "migration:create": "mikro-orm migration:create",
+    "migration:up": "mikro-orm migration:up",
+    "migration:down": "mikro-orm migration:down",
+    "migration:fresh": "mikro-orm schema:fresh --run",
+    "schema:update": "mikro-orm schema:update --run"
   },
   "dependencies": {
     "@mikro-orm/core": "^6",
@@ -50,6 +55,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@mikro-orm/cli": "^6.6.9",
     "@nestjs/cli": "^11.0.0",
     "@nestjs/schematics": "^11.0.0",
     "@nestjs/testing": "^11.0.0",

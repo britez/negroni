@@ -9,8 +9,8 @@ export default defineConfig({
   dbName: config.database.name,
   user: config.database.user,
   password: config.database.password,
-  entities: ['dist/**/*.entity.js'],
-  entitiesTs: ['src/**/*.entity.ts'],
+  entities: ['dist/**/*-orm.entity.js', 'dist/src/infrastructure/**/*.entity.js'],
+  entitiesTs: ['src/**/*-orm.entity.ts'],
   migrations: {
     path: 'dist/database/migrations',
     pathTs: 'src/database/migrations',

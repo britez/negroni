@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+@theme {
+  /* Paleta de marca Negroni */
+  --color-brand-primary: oklch(75% 0.18 75);      /* amber-500 */
+  --color-brand-dark:    oklch(12% 0.01 260);     /* zinc-950 fondo */
+  --color-brand-surface: oklch(16% 0.01 260);     /* zinc-900 superficies */
+
+  /* Tipografía */
+  --font-family-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+

@@ -21,15 +21,46 @@ applyTo: "api/**"
 ## Project entry points
 
 - `api/src/main.ts` — Bootstrap: helmet, CORS, prefix `api/v1`, pipes, filters, Swagger
-- `api/src/app.module.ts` — Root module, wires all modules, applies `MikroOrmMiddleware`
-- `api/src/database/database.module.ts` — MikroORM `forRootAsync` with `driver` at root level
+- `api/src/app.module.ts` — Root module, imports the 4 layer modules, applies `MikroOrmMiddleware`
+- `api/src/config/config-core.module.ts` — Layer: config. ConfigModule (global), MikroORM root, BullMQ root, ThrottlerModule
 - `api/src/config/configuration.ts` — Typed env config factory + `AppConfig` type
+- `api/src/domain.module.ts` — Layer: domain. Empty boundary module (domain is pure TypeScript)
+- `api/src/application.module.ts` — Layer: application. All use cases + AuthService + notifications
+- `api/src/infrastructure/persistence.module.ts` — Sub-layer: persistence. All ORM entities + repository bindings
+- `api/src/infrastructure.module.ts` — Layer: infrastructure. All controllers + JwtStrategy + persistence
 - `api/mikro-orm.config.ts` — CLI config for `pnpm mikro-orm migration:*`
 
-## Module structure (hexagonal — canonical)
+## Module architecture (layer-based)
 
 ```
-api/src/<domain>/
+AppModule
+├── ConfigCoreModule    ← ConfigModule.forRoot (global) + MikroORM root + BullMQ root + Throttler
+├── DomainModule        ← Empty. Pure-TS boundary: entities, ports, exceptions (no NestJS providers)
+├── ApplicationModule   ← All use cases + AuthService + NotificationsService
+│   └── imports: PersistenceModule, JwtModule, PassportModule, BullModule.registerQueue
+└── InfrastructureModule ← All controllers + JwtStrategy + UploadsService
+    └── imports: ApplicationModule (transitive: PersistenceModule)
+```
+
+### Dependency rule (module graph)
+
+```
+ConfigCoreModule (global)
+        ↓
+PersistenceModule   ←── standalone, imported by ApplicationModule
+        ↓
+ApplicationModule   ←── use cases consume repository port tokens
+        ↓
+InfrastructureModule ←── controllers consume use cases
+```
+
+Inner layers never import from outer layers. `InfrastructureModule` NEVER imports from `DomainModule`.
+`ApplicationModule` NEVER imports from `InfrastructureModule`.
+
+## Bounded context folder structure (hexagonal — canonical)
+
+```
+api/src/<context>/
 ├── domain/
 │   ├── <entity>.entity.ts              ← Pure TS class extending DomainEntity (no ORM decorators)
 │   ├── <entity>.repository.port.ts     ← IXxxRepository interface + XXX_REPOSITORY Symbol
@@ -37,27 +68,22 @@ api/src/<domain>/
 ├── application/
 │   └── use-cases/
 │       └── <verb>-<entity>.use-case.ts ← @Injectable(), @Inject(TOKEN), implements UseCase<TIn,TOut>
-├── infrastructure/
-│   ├── persistence/
-│   │   ├── entities/
-│   │   │   └── <entity>-orm.entity.ts  ← MikroORM @Entity(), XxxOrmEntity suffix
-│   │   ├── <entity>.mapper.ts          ← static toDomain(orm) / toOrm(domain)
-│   │   └── mikroorm-<entity>.repository.ts ← implements IXxxRepository
-│   └── http/
-│       ├── <domain>.controller.ts
-│       └── dto/
-│           ├── create-<entity>.dto.ts
-│           └── update-<entity>.dto.ts
-└── <domain>.module.ts                  ← forFeature + { provide: TOKEN, useClass: Impl } + use cases
+└── infrastructure/
+    ├── persistence/
+    │   ├── entities/
+    │   │   └── <entity>-orm.entity.ts  ← MikroORM @Entity(), XxxOrmEntity suffix
+    │   ├── <entity>.mapper.ts          ← static toDomain(orm) / toOrm(domain)
+    │   └── mikroorm-<entity>.repository.ts ← implements IXxxRepository
+    └── http/
+        ├── <context>.controller.ts
+        └── dto/
+            ├── create-<entity>.dto.ts
+            └── update-<entity>.dto.ts
 ```
 
-### Dependency rule
-
-```
-infrastructure  →  application  →  domain
-```
-
-Inner layers never import from outer layers. `domain/` has zero imports from `@mikro-orm/*`, `@nestjs/*` (except exceptions extending `HttpException`), or `class-validator`.
+> **No `<context>.module.ts`** — each bounded context no longer has its own NestJS module.
+> Providers are registered in `PersistenceModule` (repos) and `ApplicationModule` (use cases).
+> Controllers are registered in `InfrastructureModule`.
 
 ## Domain entities
 
@@ -163,11 +189,11 @@ Or with pagination:
 ## MikroORM patterns
 
 - `driver: PostgreSqlDriver` must appear **both** at the root level of `forRootAsync` AND inside `useFactory` return
-- `forFeature([XxxOrmEntity])` registers ORM entities per module — do not export `MikroOrmModule` from feature modules
+- `MikroOrmModule.forFeature([XxxOrmEntity])` — registered in `PersistenceModule`, never inside bounded context folders
 - Use `RequestContext` (via `MikroOrmMiddleware`) — never create a new `EntityManager` manually
 - Migrations path: `src/database/migrations/`
-- Repository binding: `{ provide: XXX_REPOSITORY, useClass: MikroOrmXxxRepository }` in module providers
-- Export the Symbol token (not the class) if other modules need the port: `exports: [XXX_REPOSITORY, MyUseCase]`
+- Repository binding: `{ provide: XXX_REPOSITORY, useClass: MikroOrmXxxRepository }` in `PersistenceModule`
+- Adding a new bounded context: add ORM entity to `PersistenceModule.forFeature`, add repo binding + export there, add use cases to `ApplicationModule`, add controller to `InfrastructureModule`
 
 ## Error handling
 
@@ -196,7 +222,7 @@ pnpm mikro-orm migration:up                 # Apply pending migrations
 
 - Do not use `@nestjs/typeorm` or `@nestjs/mongoose` — this project uses MikroORM exclusively
 - Do not use `uuid` package for PKs — use `crypto.randomUUID()` (Node.js 16+ native)
-- Do not export `MikroOrmModule` from feature modules — it causes `UnknownExportException`
+- Do not export `MikroOrmModule` from any module — it causes `UnknownExportException`
 - Do not put `driver` only inside `useFactory` — it must also be at the root level of `forRootAsync`
 - Do not inject `Queue` directly in domain services — use `NotificationsService`
 - Do not hardcode secrets — all config comes from `ConfigService<AppConfig>`
@@ -206,3 +232,6 @@ pnpm mikro-orm migration:up                 # Apply pending migrations
 - Do not inject `EntityManager` directly in use cases — inject the repository port via `@Inject(TOKEN)`
 - Do not import from `infrastructure/` inside `domain/` or `application/` layers — respect the dependency rule
 - Do not use a thin `XxxService` facade in new code — controllers inject use cases directly
+- Do not create a `<context>.module.ts` inside a bounded context folder — the layer modules are the NestJS module boundary
+- Do not import `ApplicationModule` from `PersistenceModule` — this would create a circular dependency
+- Do not import `InfrastructureModule` from `ApplicationModule` — only InfrastructureModule imports ApplicationModule

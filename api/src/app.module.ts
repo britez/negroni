@@ -1,44 +1,16 @@
 import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
-import { ThrottlerModule } from '@nestjs/throttler';
 import { MikroOrmMiddleware } from '@mikro-orm/nestjs';
-import { configuration } from './config/configuration';
-import { DatabaseModule } from './database/database.module';
-import { AuthModule } from './auth/auth.module';
-import { UsersModule } from './users/users.module';
-import { StudiosModule } from './studios/studios.module';
-import { ArtistsModule } from './artists/artists.module';
-import { ClientsModule } from './clients/clients.module';
-import { AppointmentsModule } from './appointments/appointments.module';
-import { BillingModule } from './billing/billing.module';
-import { PortfolioModule } from './portfolio/portfolio.module';
-import { InventoryModule } from './inventory/inventory.module';
-import { NotificationsModule } from './notifications/notifications.module';
-import { UploadsModule } from './uploads/uploads.module';
-import { ReportsModule } from './reports/reports.module';
+import { ConfigCoreModule } from './config/config-core.module';
+import { DomainModule } from './domain.module';
+import { ApplicationModule } from './application.module';
+import { InfrastructureModule } from './infrastructure.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      load: [configuration],
-      envFilePath: '.env',
-    }),
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
-    DatabaseModule,
-    // Domain modules
-    AuthModule,
-    UsersModule,
-    StudiosModule,
-    ArtistsModule,
-    ClientsModule,
-    AppointmentsModule,
-    BillingModule,
-    PortfolioModule,
-    InventoryModule,
-    NotificationsModule,
-    UploadsModule,
-    ReportsModule,
+    ConfigCoreModule,     // layer: config    — env, DB, BullMQ, Throttler
+    DomainModule,         // layer: domain    — pure TS boundary (no providers)
+    ApplicationModule,    // layer: application — use cases + auth + notifications
+    InfrastructureModule, // layer: infrastructure — controllers + persistence + JWT
   ],
 })
 export class AppModule implements NestModule {

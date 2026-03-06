@@ -53,6 +53,7 @@ import { UpdateInventoryItemUseCase } from './application/inventory/use-cases/up
 
 // ── Application Services ────────────────────────────────────────────────────
 import { AuthService } from './application/auth/auth.service';
+import { RegisterFounderUseCase } from './application/auth/use-cases/register-founder.use-case';
 import { UsersService } from './application/users/users.service';
 import { StudiosService } from './application/studios/studios.service';
 
@@ -96,6 +97,8 @@ const USE_CASES = [
   CreateInventoryItemUseCase,
   FindInventoryByStudioUseCase,
   UpdateInventoryItemUseCase,
+  // Auth
+  RegisterFounderUseCase,
 ];
 
 /**

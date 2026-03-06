@@ -1,23 +1,15 @@
-import {
-  Inject,
-  Injectable,
-  UnauthorizedException,
-  ConflictException,
-} from '@nestjs/common';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
-import { CreateUserUseCase } from '@/application/users/use-cases/create-user.use-case';
 import { FindUserByEmailUseCase } from '@/application/users/use-cases/find-user-by-email.use-case';
 import { FindUserByIdUseCase } from '@/application/users/use-cases/find-user-by-id.use-case';
 import { ValidatePasswordUseCase } from '@/application/users/use-cases/validate-password.use-case';
-import { CreateStudioUseCase } from '@/application/studios/use-cases/create-studio.use-case';
 import { FindStudiosForUserUseCase } from '@/application/studios/use-cases/find-studios-for-user.use-case';
 import {
   IStudioMembershipRepository,
   STUDIO_MEMBERSHIP_REPOSITORY,
 } from '@/domain/studios/studio.repository.port';
-import { StudioSlugAlreadyExistsException } from '@/domain/studios/studio.exceptions';
 import { AppConfig } from '@/config/configuration';
 import { StudioRole } from '@/common/enums/studio-role.enum';
 import { JwtPayload } from '@/common/decorators/current-user.decorator';
@@ -32,49 +24,15 @@ export interface AuthTokens {
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly createUserUseCase: CreateUserUseCase,
     private readonly findUserByEmailUseCase: FindUserByEmailUseCase,
     private readonly findUserByIdUseCase: FindUserByIdUseCase,
     private readonly validatePasswordUseCase: ValidatePasswordUseCase,
-    private readonly createStudioUseCase: CreateStudioUseCase,
     private readonly findStudiosForUserUseCase: FindStudiosForUserUseCase,
     @Inject(STUDIO_MEMBERSHIP_REPOSITORY)
     private readonly membershipRepository: IStudioMembershipRepository,
     private readonly jwtService: JwtService,
     private readonly config: ConfigService<AppConfig>,
   ) {}
-
-  async register(
-    email: string,
-    password: string,
-    fullName: string,
-    studioName: string,
-    studioSlug: string,
-  ): Promise<AuthTokens> {
-    const existingUser = await this.findUserByEmailUseCase.execute(email);
-    if (existingUser) {
-      throw new ConflictException('A user with this email already exists');
-    }
-
-    const user = await this.createUserUseCase.execute({ email, password, fullName });
-
-    let slug = studioSlug;
-    let studio!: Awaited<ReturnType<typeof this.createStudioUseCase.execute>>;
-    for (let attempt = 1; attempt <= 5; attempt++) {
-      try {
-        studio = await this.createStudioUseCase.execute({ name: studioName, slug, founder: user });
-        break;
-      } catch (e) {
-        if (e instanceof StudioSlugAlreadyExistsException && attempt < 5) {
-          slug = `${studioSlug}-${attempt + 1}`;
-        } else {
-          throw e;
-        }
-      }
-    }
-
-    return this.generateTokens(user, studio.id, StudioRole.FOUNDER);
-  }
 
   async login(email: string, password: string): Promise<AuthTokens> {
     const user = await this.findUserByEmailUseCase.execute(email);

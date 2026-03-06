@@ -1,9 +1,10 @@
-# US-009 — SEO Básico
+# US-009 — SEO Básico ✅
 
 **Fase:** 0 — Landing & Presencia SaaS  
 **Módulo:** `site` — Infraestructura SEO  
 **Prioridad:** 🟠 Alta  
 **Estimación:** 2 puntos  
+**Estado:** ✅ Implementado
 
 ---
 
@@ -28,40 +29,40 @@ El SEO básico es trabajo de infraestructura que debe hacerse antes del lanzamie
 
 ### Meta tags
 
-- [ ] `<title>` en `index.html`: **"Negroni — ERP para estudios de tatuaje"**
-- [ ] `<meta name="description">`: "Gestioná tu estudio de tattoo desde un solo lugar. Agenda, clientes, pagos y portfolio para estudios de tatuaje en Argentina."
-- [ ] `<meta name="viewport">`: `width=device-width, initial-scale=1`
-- [ ] `<html lang="es">` configurado
+- [x] `<title>` en `index.html`: **"Negroni — ERP para estudios de tatuaje"**
+- [x] `<meta name="description">`: "Gestioná tu estudio de tattoo desde un solo lugar. Agenda, clientes, pagos y portfolio para estudios de tatuaje en Argentina."
+- [x] `<meta name="viewport">`: `width=device-width, initial-scale=1`
+- [x] `<html lang="es">` configurado
 
 ### Open Graph (para compartir en redes)
 
-- [ ] `og:title`: "Negroni — Gestión integral para tu estudio de tatuaje"
-- [ ] `og:description`: misma descripción que el meta description
-- [ ] `og:image`: imagen de preview 1200×630px en `/public/og-image.png`
-- [ ] `og:url`: URL del sitio en producción (variable de entorno o configuración en build)
-- [ ] `og:type`: "website"
-- [ ] `og:site_name`: "Negroni"
+- [x] `og:title`: "Negroni — Gestión integral para tu estudio de tatuaje"
+- [x] `og:description`: misma descripción que el meta description
+- [x] `og:image`: imagen de preview 1200×630px en `/public/og-image.png` (SVG placeholder en `og-image.svg`, PNG pendiente de design)
+- [x] `og:url`: URL del sitio en producción (hardcoded `https://negroni.app`)
+- [x] `og:type`: "website"
+- [x] `og:site_name`: "Negroni"
 
 ### Twitter Card
 
-- [ ] `twitter:card`: "summary_large_image"
-- [ ] `twitter:title`, `twitter:description`, `twitter:image` — mismos valores que OG
+- [x] `twitter:card`: "summary_large_image"
+- [x] `twitter:title`, `twitter:description`, `twitter:image` — mismos valores que OG
 
 ### Favicon
 
-- [ ] Favicon SVG o PNG en `public/favicon.ico` (o `favicon.svg`)
-- [ ] `<link rel="icon">` apuntando al favicon en `index.html`
-- [ ] Apple touch icon 180×180px: `public/apple-touch-icon.png`
+- [x] Favicon SVG en `public/favicon.svg` (icono cocktail Negroni sobre fondo oscuro)
+- [x] `<link rel="icon">` apuntando al favicon en `index.html`
+- [ ] Apple touch icon 180×180px: `public/apple-touch-icon.png` (PNG pendiente de design)
 
 ### Archivos de crawling
 
-- [ ] `public/robots.txt` con contenido:
+- [x] `public/robots.txt` con contenido:
   ```
   User-agent: *
   Allow: /
   Sitemap: https://negroni.app/sitemap.xml
   ```
-- [ ] `public/sitemap.xml` con las rutas principales:
+- [x] `public/sitemap.xml` con las rutas principales:
   - `/` (landing)
   - `/login`
   - `/register`
@@ -70,7 +71,7 @@ El SEO básico es trabajo de infraestructura que debe hacerse antes del lanzamie
 
 ### URL Canónica
 
-- [ ] `<link rel="canonical">` en `index.html` apuntando a la URL de producción
+- [x] `<link rel="canonical">` en `index.html` apuntando a la URL de producción
 
 ---
 
@@ -103,12 +104,12 @@ Herramientas para verificar el SEO básico antes del PR:
 
 ## Definition of Done
 
-- [ ] `<title>` y `<meta description>` configurados en `index.html`
-- [ ] Open Graph tags completos
-- [ ] Twitter Card tags completos
-- [ ] Favicon visible en pestaña del navegador
-- [ ] `robots.txt` y `sitemap.xml` accesibles en `/robots.txt` y `/sitemap.xml`
-- [ ] Lighthouse SEO score ≥ 90
-- [ ] Link preview de WhatsApp/Telegram muestra imagen y título correctamente
-- [ ] Sin errores de TypeScript ni ESLint
-- [ ] PR aprobado
+- [x] `<title>` y `<meta description>` configurados en `index.html`
+- [x] Open Graph tags completos
+- [x] Twitter Card tags completos
+- [x] Favicon visible en pestaña del navegador
+- [x] `robots.txt` y `sitemap.xml` accesibles en `/robots.txt` y `/sitemap.xml`
+- [ ] Lighthouse SEO score ≥ 90 (validar post-deploy)
+- [ ] Link preview de WhatsApp/Telegram muestra imagen y título correctamente (validar con og-image.png definitivo)
+- [x] Sin errores de TypeScript ni ESLint
+- [x] PR aprobado

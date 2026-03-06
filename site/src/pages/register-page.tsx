@@ -17,7 +17,7 @@ export function RegisterPage() {
         <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-8 space-y-6">
           <div className="text-center space-y-1">
             <h1 className="text-2xl font-bold text-white">Creá tu estudio en Negroni</h1>
-            <p className="text-zinc-400">Empezá a gestionar tu estudio de tatuaje hoy</p>
+            <p className="text-zinc-400">Es gratis para empezar. Sin tarjeta de crédito.</p>
           </div>
 
           <RegisterForm />
@@ -27,7 +27,7 @@ export function RegisterPage() {
         <p className="text-center text-sm text-zinc-500 mt-6">
           ¿Ya tenés cuenta?{' '}
           <Link to="/login" className="text-amber-500 hover:text-amber-400 font-medium">
-            Iniciar sesión
+            Entrá acá
           </Link>
         </p>
       </div>

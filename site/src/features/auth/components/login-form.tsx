@@ -23,12 +23,12 @@ export function LoginForm() {
     return (
       <div role="status" aria-live="polite" className="text-center space-y-4 py-4">
         <p className="text-white font-semibold text-lg">
-          Próximamente disponible.
+          Todavía no estamos abiertos, pero guardamos tu lugar.
         </p>
         <p className="text-zinc-400">
-          ¡Registrate para el early access!{' '}
+          Anotate en la lista de espera y avisamos cuando abramos.{' '}
           <a href="/#early-access" className="text-amber-500 hover:text-amber-400 font-medium">
-            Quiero acceso anticipado
+            Quiero mi lugar
           </a>
         </p>
       </div>
@@ -73,10 +73,10 @@ export function LoginForm() {
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
             </svg>
-            <span>Iniciando sesión...</span>
+            <span>Entrando...</span>
           </>
         ) : (
-          'Iniciar sesión'
+          'Entrar'
         )}
       </button>
     </form>

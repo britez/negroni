@@ -16,8 +16,8 @@ export function LoginPage() {
         {/* Card */}
         <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-8 space-y-6">
           <div className="text-center space-y-1">
-            <h1 className="text-2xl font-bold text-white">Bienvenido de vuelta</h1>
-            <p className="text-zinc-400">Ingresá a tu panel de Negroni</p>
+            <h1 className="text-2xl font-bold text-white">Hola de nuevo</h1>
+            <p className="text-zinc-400">Entrá a tu estudio</p>
           </div>
 
           <LoginForm />

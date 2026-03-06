@@ -26,9 +26,17 @@ export function RegisterForm() {
   if (registerMutation.isSuccess) {
     return (
       <div role="status" aria-live="polite" className="text-center space-y-4 py-4">
-        <p className="text-white font-semibold text-lg">¡Gracias! Te contactaremos pronto.</p>
+        <p className="text-white font-semibold text-lg">¡Ya estás en la lista!</p>
         <p className="text-zinc-400">
-          Revisá tu casilla de correo para los próximos pasos.
+          Cuando abramos, sos de los primeros en saber. Mientras tanto, seguinos en Instagram:{' '}
+          <a
+            href="https://instagram.com/negroniapp"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-amber-500 hover:text-amber-400 font-medium"
+          >
+            @negroni.app
+          </a>
         </p>
       </div>
     )
@@ -76,7 +84,7 @@ export function RegisterForm() {
       <div className="space-y-2">
         <PasswordInput
           aria-label="Contraseña"
-          placeholder="Mínimo 8 caracteres"
+          placeholder="Al menos 8 caracteres"
           aria-invalid={!!errors.password}
           error={errors.password?.message}
           {...register('password')}
@@ -88,7 +96,7 @@ export function RegisterForm() {
       <div className="space-y-1">
         <input
           type="text"
-          placeholder="Nombre de tu estudio"
+          placeholder="Black Mamba Tattoo, Inkside..."
           aria-label="Nombre del estudio"
           aria-invalid={!!errors.studioName}
           aria-describedby={errors.studioName ? 'register-studio-error' : undefined}
@@ -114,7 +122,7 @@ export function RegisterForm() {
             {...register('acceptTerms')}
           />
           <span className="text-sm text-zinc-400">
-            Acepto los{' '}
+            Leí y acepto los{' '}
             <button
               type="button"
               onClick={() => alert('Próximamente')}

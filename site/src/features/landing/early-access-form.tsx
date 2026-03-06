@@ -1,10 +1,10 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation } from '@tanstack/react-query'
 import { z } from 'zod'
+import { useSubmitEarlyAccess } from './hooks/use-submit-early-access'
 
 const earlyAccessSchema = z.object({
-  email: z.string().email('Email inválido'),
+  email: z.email('Email inválido'),
   studioName: z
     .string()
     .min(2, 'Mínimo 2 caracteres')
@@ -12,23 +12,6 @@ const earlyAccessSchema = z.object({
 })
 
 type EarlyAccessFormValues = z.infer<typeof earlyAccessSchema>
-
-interface SubmitPayload extends EarlyAccessFormValues {
-  plan?: string
-}
-
-async function submitEarlyAccess(payload: SubmitPayload): Promise<void> {
-  const url = import.meta.env.VITE_EARLY_ACCESS_FORM_URL as string
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify(payload),
-  })
-  if (!response.ok) throw new Error('Error al enviar el formulario')
-}
 
 export function EarlyAccessForm() {
   const plan = new URLSearchParams(window.location.search).get('plan') ?? undefined
@@ -41,9 +24,7 @@ export function EarlyAccessForm() {
     resolver: zodResolver(earlyAccessSchema),
   })
 
-  const { mutate, isPending, isSuccess, isError } = useMutation({
-    mutationFn: submitEarlyAccess,
-  })
+  const { mutate, isPending, isSuccess, isError } = useSubmitEarlyAccess()
 
   const onSubmit = (data: EarlyAccessFormValues) => {
     mutate({ ...data, ...(plan ? { plan } : {}) })

@@ -1,3 +1,6 @@
+// Domain abstractions
+export * from './domain';
+
 // Decorators
 export * from './decorators/current-user.decorator';
 export * from './decorators/roles.decorator';

@@ -3,7 +3,7 @@ import { randomUUID } from 'crypto';
 import { ApiProperty } from '@nestjs/swagger';
 import { StudioOrmEntity } from '../../studios/infrastructure/persistence/entities/studio-orm.entity';
 import { UserOrmEntity } from '../../users/infrastructure/persistence/entities/user-orm.entity';
-import { Client } from '../../clients/entities/client.entity';
+import { ClientOrmEntity } from '../../clients/infrastructure/persistence/entities/client-orm.entity';
 
 export enum AppointmentStatus {
   PENDING = 'pending',
@@ -25,8 +25,8 @@ export class Appointment {
   @ManyToOne(() => UserOrmEntity)
   artist!: UserOrmEntity;
 
-  @ManyToOne(() => Client)
-  client!: Client;
+  @ManyToOne(() => ClientOrmEntity)
+  client!: ClientOrmEntity;
 
   @ApiProperty()
   @Property()

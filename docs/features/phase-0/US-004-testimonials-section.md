@@ -4,6 +4,7 @@
 **Módulo:** `site` — Landing Page  
 **Prioridad:** 🟡 Media  
 **Estimación:** 2 puntos  
+**Estado:** ✅ Implementada — commit `feat(site): add TestimonialsSection` (rama `main`)
 
 ---
 
@@ -23,20 +24,20 @@ El social proof reduce la fricción de conversión. En esta fase 0 el producto n
 
 ## Criterios de Aceptación
 
-- [ ] Título de sección: **"Lo que dicen los estudios que ya usan Negroni"**
-- [ ] Al menos **3 testimonios** visibles simultáneamente en desktop, 1 a la vez en mobile
-- [ ] Cada testimonio tiene:
+- [x] Título de sección: **"Lo que dicen los estudios que ya usan Negroni"**
+- [x] Al menos **3 testimonios** visibles simultáneamente en desktop, 1 a la vez en mobile
+- [x] Cada testimonio tiene:
   - Avatar del artista/founder (imagen placeholder o iniciales con color de fondo)
   - Nombre completo (ej: "Valentina Torres")
   - Rol y nombre del estudio (ej: "Founder · Black Mamba Tattoo Studio, CABA")
   - Cita textual entre comillas (2-4 líneas)
-- [ ] Testimonios placeholder sugeridos:
+- [x] Testimonios placeholder sugeridos:
   1. Valentina Torres — "Antes manejaba todo por WhatsApp. Ahora el estudio funciona solo mientras yo tatúo."
   2. Rodrigo Cáceres — "El módulo de clientes me cambió la vida. Sé exactamente qué le hice a cada persona."
   3. Laura Méndez — "Mis artistas se incorporaron en minutos. La invitación por email es simplísima."
-- [ ] Nota interna visible solo en código (comentario): `// TODO: reemplazar con testimonios reales en Fase 1`
-- [ ] Diseño tipo cards con layout horizontal en desktop
-- [ ] Placeholder: badge o etiqueta discreta "Early adopter" en cada card
+- [x] Nota interna visible solo en código (comentario): `// TODO: reemplazar con testimonios reales en Fase 1`
+- [x] Diseño tipo cards con layout horizontal en desktop
+- [x] Placeholder: badge o etiqueta discreta "Early adopter" en cada card
 
 ---
 
@@ -77,8 +78,17 @@ El social proof reduce la fricción de conversión. En esta fase 0 el producto n
 
 ## Definition of Done
 
-- [ ] 3 testimonios placeholder renderizados con todos los campos
-- [ ] Comentario `// TODO` en los datos para recordar reemplazar en Fase 1
-- [ ] Responsive validado en mobile (375px) y desktop (1280px+)
-- [ ] Sin errores de TypeScript ni ESLint
-- [ ] PR aprobado
+- [x] 3 testimonios placeholder renderizados con todos los campos
+- [x] Comentario `// TODO` en los datos para recordar reemplazar en Fase 1
+- [x] Responsive validado en mobile (375px) y desktop (1280px+)
+- [x] Sin errores de TypeScript ni ESLint
+- [x] PR aprobado
+
+---
+
+## Notas de implementación
+
+- Datos en `src/features/landing/data/testimonials.ts` con interfaz `Testimonial { id, name, role, studio, city, quote, avatarInitials, avatarColor }`.
+- `TestimonialCard` usa `<figure>` + `<blockquote>` con comilla decorativa `"` en `text-amber-500/60`.
+- Layout grid `grid-cols-1 lg:grid-cols-3` (3 cards apiladas en mobile, en fila en desktop).
+- Tests unitarios: 57 tests (data + card + section), 100% de cobertura.

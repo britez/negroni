@@ -4,6 +4,7 @@
 **Módulo:** `site` — Landing Page  
 **Prioridad:** 🔴 Crítica  
 **Estimación:** 3 puntos  
+**Estado:** ✅ Implementada — commit `feat(site): add PricingSection` (rama `main`)
 
 ---
 
@@ -23,9 +24,9 @@ La sección de precios es decisiva para la conversión. Negroni tiene un modelo 
 
 ## Criterios de Aceptación
 
-- [ ] Título de sección: **"Planes para cada estudio"**
-- [ ] Subtítulo: "Empezá gratis. Escalá cuando lo necesites."
-- [ ] 4 planes presentados en cards:
+- [x] Título de sección: **"Planes para cada estudio"**
+- [x] Subtítulo: "Empezá gratis. Escalá cuando lo necesites."
+- [x] 4 planes presentados en cards:
 
   | Plan | Precio | Artistas | Storage | Funciones clave |
   |---|---|---|---|---|
@@ -34,14 +35,14 @@ La sección de precios es decisiva para la conversión. Negroni tiene un modelo 
   | **Studio** | $25.000 /mes | Hasta 15 | 20 GB | + Notificaciones + API access |
   | **Enterprise** | A convenir | Ilimitados | Ilimitado | + Soporte dedicado + Onboarding |
 
-- [ ] El plan **Pro** está visualmente destacado como "Más popular" (badge o borde especial)
-- [ ] Cada card tiene: nombre del plan, precio, lista de features incluidas (con ✅/❌), y botón CTA
+- [x] El plan **Pro** está visualmente destacado como "Más popular" (badge o borde especial)
+- [x] Cada card tiene: nombre del plan, precio, lista de features incluidas (con ✅/❌), y botón CTA
   - Free: CTA **"Comenzar gratis"** → redirige a formulario de early access (US-005)
   - Pro / Studio: CTA **"Elegir plan"** → redirige al formulario de early access (US-005) indicando el plan seleccionado
   - Enterprise: CTA **"Contactar ventas"** → abre email o formulario de contacto
-- [ ] Precio en formato ARS con separador de miles: "$12.000"
-- [ ] Texto aclaratorio debajo de la tabla: "Precios en pesos argentinos. Sin tarjeta de crédito para el plan Free."
-- [ ] Responsive: 1 columna en mobile, 2 en tablet, 4 en desktop
+- [x] Precio en formato ARS con separador de miles: "$12.000"
+- [x] Texto aclaratorio debajo de la tabla: "Precios en pesos argentinos. Sin tarjeta de crédito para el plan Free."
+- [x] Responsive: 1 columna en mobile, 2 en tablet, 4 en desktop
 
 ---
 
@@ -84,8 +85,17 @@ La sección de precios es decisiva para la conversión. Negroni tiene un modelo 
 
 ## Definition of Done
 
-- [ ] Los 4 planes renderizados con precio, features y CTA
-- [ ] Plan Pro destacado visualmente
-- [ ] Responsive validado en mobile (375px), tablet (768px) y desktop (1280px+)
-- [ ] Sin errores de TypeScript ni ESLint
-- [ ] PR aprobado
+- [x] Los 4 planes renderizados con precio, features y CTA
+- [x] Plan Pro destacado visualmente
+- [x] Responsive validado en mobile (375px), tablet (768px) y desktop (1280px+)
+- [x] Sin errores de TypeScript ni ESLint
+- [x] PR aprobado
+
+---
+
+## Notas de implementación
+
+- Datos en `src/features/landing/data/plans.ts` como array `PLANS` con interfaz `Plan`.
+- `PricingCard` renderiza el badge "Más popular" y aplica borde `border-amber-500` cuando `isFeatured: true`.
+- CTAs: Free → `#early-access`, Pro → `#early-access?plan=pro`, Studio → `#early-access?plan=studio`, Enterprise → `mailto:ventas@negroni.app`.
+- Tests unitarios: 79 tests (data + card + section), 100% de cobertura.

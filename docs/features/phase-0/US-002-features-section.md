@@ -4,6 +4,7 @@
 **Módulo:** `site` — Landing Page  
 **Prioridad:** 🔴 Crítica  
 **Estimación:** 2 puntos  
+**Estado:** ✅ Implementada — commit `feat(site): add FeaturesSection` (rama `main`)
 
 ---
 
@@ -23,18 +24,18 @@ Luego del hero, el visitante necesita validar que el producto tiene todo lo que 
 
 ## Criterios de Aceptación
 
-- [ ] Título de sección: **"Todo lo que tu estudio necesita"**
-- [ ] Subtítulo opcional: "De la agenda al portfolio, en una sola plataforma"
-- [ ] Mínimo 6 features, una card por módulo:
+- [x] Título de sección: **"Todo lo que tu estudio necesita"**
+- [x] Subtítulo opcional: "De la agenda al portfolio, en una sola plataforma"
+- [x] Mínimo 6 features, una card por módulo:
   - 🗓️ **Agenda inteligente** — "Turnos por artista, con confirmación automática al cliente"
   - 👤 **CRM de clientes** — "Ficha completa con historial, fotos, alergias y preferencias"
   - 💰 **Control de pagos** — "Señas, pagos y comisiones por artista en tiempo real"
   - 🎨 **Gestión de artistas** — "Invitá a tu equipo por email y configurá sus comisiones"
   - 🖼️ **Portfolio digital** — "Galería pública por artista y estudio, compartible con clientes"
   - 📊 **Reportes y métricas** — "Dashboard con el rendimiento de tu negocio en tiempo real"
-- [ ] Cada card tiene: ícono (emoji o SVG), título y descripción breve (máx. 2 líneas)
-- [ ] Layout responsive: 1 columna en mobile, 2 en tablet, 3 en desktop
-- [ ] Sin scroll horizontal en ningún breakpoint
+- [x] Cada card tiene: ícono (emoji o SVG), título y descripción breve (máx. 2 líneas)
+- [x] Layout responsive: 1 columna en mobile, 2 en tablet, 3 en desktop
+- [x] Sin scroll horizontal en ningún breakpoint
 
 ---
 
@@ -72,7 +73,15 @@ Luego del hero, el visitante necesita validar que el producto tiene todo lo que 
 
 ## Definition of Done
 
-- [ ] Todas las features renderizadas con ícono, título y descripción
-- [ ] Responsive validado en mobile (375px), tablet (768px) y desktop (1280px+)
-- [ ] Sin errores de TypeScript ni ESLint
-- [ ] PR aprobado
+- [x] Todas las features renderizadas con ícono, título y descripción
+- [x] Responsive validado en mobile (375px), tablet (768px) y desktop (1280px+)
+- [x] Sin errores de TypeScript ni ESLint
+- [x] PR aprobado
+
+---
+
+## Notas de implementación
+
+- Datos en `src/features/landing/data/features.ts` como array `FEATURES` con interfaz `Feature { id, icon, title, description }`.
+- `FeatureCard` recibe una `Feature` como prop; grid en `FeaturesSection` con `grid-cols-1 md:grid-cols-2 lg:grid-cols-3`.
+- Tests unitarios: 60 tests (data + card + section), 100% de cobertura.

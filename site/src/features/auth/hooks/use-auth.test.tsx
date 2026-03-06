@@ -71,6 +71,7 @@ describe('useAuth', () => {
           email: 'val@estudio.com',
           password: 'Password1',
           studioName: 'Black Mamba',
+          studioSlug: 'black-mamba',
           acceptTerms: true,
         })
       })
@@ -87,6 +88,7 @@ describe('useAuth', () => {
           email: 'val@estudio.com',
           password: 'Password1',
           studioName: 'Black Mamba',
+          studioSlug: 'black-mamba',
           acceptTerms: true,
         })
       })
@@ -96,3 +98,4 @@ describe('useAuth', () => {
     })
   })
 })
+

@@ -14,7 +14,14 @@ export const registerSchema = z.object({
     .refine((v) => /[A-Z]/.test(v), 'Debe tener al menos una mayúscula')
     .refine((v) => /[0-9]/.test(v), 'Debe tener al menos un número'),
   studioName: z.string().min(2, 'Ingresá el nombre de tu estudio'),
-  acceptTerms: z.boolean().refine((v) => v === true, 'Debés aceptar los términos'),
+  studioSlug: z
+    .string()
+    .min(2, 'Mínimo 2 caracteres')
+    .max(80, 'Máximo 80 caracteres')
+    .regex(/^[a-z0-9-]+$/, 'Solo minúsculas, números y guiones'),
+  acceptTerms: z
+    .boolean()
+    .refine((v) => v === true, { message: 'Debés aceptar los términos' }),
 })
 
 export type LoginFormValues = z.infer<typeof loginSchema>

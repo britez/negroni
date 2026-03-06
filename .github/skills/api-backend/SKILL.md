@@ -7,10 +7,11 @@ description: >
   Activates for tasks like: scaffold a resource, add an endpoint, create an entity,
   write a migration, protect a route, add a background job, configure MikroORM.
   Stack: NestJS 11 · MikroORM 6 · PostgreSQL 16 · TypeScript 5 strict · Passport JWT · BullMQ · Zod.
+  Architecture: Hexagonal (Ports & Adapters) — domain / application / infrastructure per module.
 compatibility: Requires Node.js >= 20, pnpm >= 9, Docker (postgres:16-alpine + redis:7-alpine). All commands run from api/.
 metadata:
   author: negroni-team
-  version: "1.0"
+  version: "2.0"
 ---
 
 # Negroni API — Backend Skill
@@ -38,18 +39,32 @@ api/
 │   │   ├── database.module.ts     ← MikroORM forRootAsync
 │   │   └── migrations/            ← Generated migration files
 │   ├── common/
+│   │   ├── domain/                ← UseCase<TIn,TOut> interface + DomainEntity base class
 │   │   ├── decorators/            ← @CurrentUser(), @Roles()
 │   │   ├── guards/                ← JwtGuard, RolesGuard, StudioContextGuard
 │   │   ├── filters/               ← HttpExceptionFilter, AllExceptionsFilter
 │   │   ├── interceptors/          ← TransformInterceptor
 │   │   ├── pipes/                 ← ZodValidationPipe
 │   │   └── enums/                 ← StudioRole
-│   ├── <domain>/                  ← Feature module (see layout below)
-│   │   ├── entities/
-│   │   ├── dto/
-│   │   ├── <domain>.service.ts
-│   │   ├── <domain>.controller.ts
-│   │   └── <domain>.module.ts
+│   ├── <domain>/                  ← Hexagonal module layout (see below)
+│   │   ├── domain/
+│   │   │   ├── <entity>.entity.ts          ← Pure TS domain class, extends DomainEntity
+│   │   │   ├── <entity>.repository.port.ts ← IXxxRepository interface + XXX_REPOSITORY Symbol
+│   │   │   └── <entity>.exceptions.ts      ← Domain-specific NestJS exceptions
+│   │   ├── application/
+│   │   │   └── use-cases/
+│   │   │       └── <verb>-<entity>.use-case.ts ← @Injectable(), implements UseCase<TIn,TOut>
+│   │   ├── infrastructure/
+│   │   │   ├── persistence/
+│   │   │   │   ├── entities/
+│   │   │   │   │   └── <entity>-orm.entity.ts ← MikroORM @Entity(), XxxOrmEntity suffix
+│   │   │   │   ├── <entity>.mapper.ts         ← XxxMapper.toDomain() / toOrm() static methods
+│   │   │   │   └── mikroorm-<entity>.repository.ts ← implements IXxxRepository
+│   │   │   └── http/
+│   │   │       ├── <domain>.controller.ts
+│   │   │       └── dto/
+│   │   ├── <domain>.module.ts     ← forFeature + token bindings + use case providers
+│   │   └── <domain>.service.ts    ← Thin facade (only if backward compat needed)
 │   └── notifications/             ← BullMQ queue + processor
 ├── mikro-orm.config.ts            ← CLI config for pnpm mikro-orm migration:*
 └── .env                           ← Local env (not committed)
@@ -60,27 +75,47 @@ api/
 ## Code rules (non-negotiable)
 
 1. **PK**: always `crypto.randomUUID()` — never `uuid` package, never `@PrimaryGeneratedColumn`.
-2. **Entities**: always include explicit `createdAt` and `updatedAt` with `new Date()` defaults. Pass them explicitly in `em.create()` calls.
-3. **MikroORM driver**: `driver: PostgreSqlDriver` must appear at BOTH the `forRootAsync` root level AND inside the `useFactory` return object.
-4. **Feature modules**: never `exports: [MikroOrmModule]` — causes `UnknownExportException`.
-5. **Config**: all secrets and config via `ConfigService<AppConfig>` — never `process.env` directly.
-6. **pnpm only**: `cd api && pnpm add <pkg>` — never from repo root.
-7. **Multi-tenancy**: all domain entities must have a `studioId` FK. Never return data from another studio.
-8. **Exceptions**: use NestJS built-ins (`NotFoundException`, `BadRequestException`, etc.) — never throw raw `Error`.
+2. **Domain entities**: pure TypeScript class extending `DomainEntity` from `@/common/domain`. Zero ORM decorators.
+3. **ORM entities**: `XxxOrmEntity` suffix, live only in `infrastructure/persistence/entities/`. Use `@/` alias imports.
+4. **Repository ports**: `IXxxRepository` interface + `XXX_REPOSITORY = Symbol(...)` token, both in `domain/xxx.repository.port.ts`.
+5. **Repository impls**: `MikroOrmXxxRepository implements IXxxRepository` in `infrastructure/persistence/`.
+6. **Use cases**: `@Injectable()` class with `execute()` method. Inject port via `@Inject(TOKEN)`. Implement `UseCase<TIn, TOut>`.
+7. **Module binding**: `{ provide: XXX_REPOSITORY, useClass: MikroOrmXxxRepository }` in providers. Export the token if consumed externally.
+8. **MikroORM driver**: `driver: PostgreSqlDriver` must appear at BOTH the `forRootAsync` root level AND inside `useFactory` return.
+9. **Feature modules**: never `exports: [MikroOrmModule]` — causes `UnknownExportException`.
+10. **Config**: all secrets via `ConfigService<AppConfig>` — never `process.env` directly.
+11. **pnpm only**: `cd api && pnpm add <pkg>` — never from repo root.
+12. **Multi-tenancy**: all domain entities must have a `studioId` field. Never return data from another studio.
+13. **Exceptions**: use NestJS built-ins — never throw raw `Error`. Define per-domain exceptions in `domain/<entity>.exceptions.ts`.
 
 ---
 
-## Step-by-step: scaffolding a new resource
+## Step-by-step: scaffolding a new hexagonal resource
 
-1. Create `src/<domain>/entities/<entity>.entity.ts` — MikroORM `@Entity()` with `crypto.randomUUID()` PK.
-2. Create `src/<domain>/dto/create-<entity>.dto.ts` — class-validator decorators.
-3. Create `src/<domain>/<domain>.service.ts` — inject `EntityManager`, implement CRUD.
-4. Create `src/<domain>/<domain>.controller.ts` — `@UseGuards(JwtGuard, StudioContextGuard)`, `@CurrentUser()`.
-5. Create `src/<domain>/<domain>.module.ts` — `MikroOrmModule.forFeature([Entity])`, no `exports: [MikroOrmModule]`.
+1. **Domain layer**:
+   - `domain/<entity>.entity.ts` — pure TS class extending `DomainEntity`
+   - `domain/<entity>.repository.port.ts` — `IXxxRepository` interface + `XXX_REPOSITORY` Symbol
+   - `domain/<entity>.exceptions.ts` — `XxxNotFoundException`, etc.
+
+2. **Application layer**:
+   - `application/use-cases/<verb>-<entity>.use-case.ts` — one file per use case
+
+3. **Infrastructure/persistence**:
+   - `infrastructure/persistence/entities/<entity>-orm.entity.ts` — MikroORM `@Entity()`, `XxxOrmEntity`
+   - `infrastructure/persistence/<entity>.mapper.ts` — `XxxMapper.toDomain()` / `toOrm()` static methods
+   - `infrastructure/persistence/mikroorm-<entity>.repository.ts` — implements `IXxxRepository`
+
+4. **Infrastructure/http**:
+   - `infrastructure/http/<domain>.controller.ts` — `@UseGuards(JwtGuard, StudioContextGuard)`, `@CurrentUser()`
+   - `infrastructure/http/dto/create-<entity>.dto.ts` — class-validator decorators
+
+5. **Module**:
+   - `<domain>.module.ts` — `forFeature([XxxOrmEntity])`, `{ provide: XXX_REPOSITORY, useClass: MikroOrmXxxRepository }`, providers list for all use cases
+
 6. Import the new module in `app.module.ts`.
 7. Run `pnpm mikro-orm migration:create` to generate the schema delta.
 
-See [REFERENCE.md](references/REFERENCE.md#resource-scaffold) for full templates.
+See [REFERENCE.md](references/REFERENCE.md) for full templates.
 
 ## Step-by-step: protecting a route
 

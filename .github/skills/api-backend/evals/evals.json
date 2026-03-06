@@ -3,11 +3,14 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Scaffold a complete 'tags' resource for studios: entity with studioId, name and color fields; DTO with class-validator; service with findAll/findOne/create/remove; controller at /studios/:studioId/tags protected by JwtGuard and StudioContextGuard; module wired in AppModule.",
-      "expected_output": "Entity uses crypto.randomUUID() PK, includes createdAt/updatedAt with new Date() defaults. em.create() passes explicit createdAt and updatedAt. Module has MikroOrmModule.forFeature([Tag]) without exports: [MikroOrmModule]. Controller uses @UseGuards(JwtGuard, StudioContextGuard). TagsModule imported in AppModule.",
+      "prompt": "Scaffold a complete hexagonal 'tags' resource for studios: domain entity with studioId, name and color fields; repository port (ITagRepository + TAG_REPOSITORY token); CreateTagUseCase and FindTagsByStudioUseCase; ORM entity (TagOrmEntity); mapper; MikroOrmTagRepository; controller at /studios/:studioId/tags protected by JwtGuard and StudioContextGuard; TagsModule wired in AppModule.",
+      "expected_output": "Domain entity extends DomainEntity, no ORM decorators. ORM entity has XxxOrmEntity suffix in infrastructure/persistence/entities/. TAG_REPOSITORY is a Symbol. TagsModule uses { provide: TAG_REPOSITORY, useClass: MikroOrmTagRepository } in providers. Controller injects use cases directly, not a service. No exports: [MikroOrmModule]. TagsModule imported in AppModule.",
       "assertions": [
-        "PK uses crypto.randomUUID(), not uuid package, not @PrimaryGeneratedColumn",
-        "em.create() includes createdAt: now and updatedAt: now",
+        "Domain entity extends DomainEntity, placed in tags/domain/",
+        "ORM entity named TagOrmEntity in infrastructure/persistence/entities/",
+        "TAG_REPOSITORY is a Symbol token in domain/tag.repository.port.ts",
+        "TagsModule providers include { provide: TAG_REPOSITORY, useClass: MikroOrmTagRepository }",
+        "Controller injects CreateTagUseCase and FindTagsByStudioUseCase directly",
         "TagsModule does NOT have exports: [MikroOrmModule]",
         "Controller has @UseGuards(JwtGuard, StudioContextGuard)",
         "TagsModule is imported in AppModule",
@@ -39,11 +42,13 @@
     },
     {
       "id": 4,
-      "prompt": "Add a new entity field 'instagramHandle' (optional string) to ArtistProfile and generate a migration.",
-      "expected_output": "ArtistProfile entity gets @Property({ nullable: true }) instagramHandle?: string. Then command 'pnpm mikro-orm migration:create' is run from api/ directory to generate the migration. NOT 'npm' or 'yarn'.",
+      "prompt": "Add a new domain field 'instagramHandle' (optional string) to the ArtistProfile domain entity and its ORM entity, then generate a migration.",
+      "expected_output": "ArtistProfile domain entity in artists/domain/artist-profile.entity.ts gets instagramHandle?: string constructor param. ArtistProfileOrmEntity in infrastructure/persistence/entities/ gets @Property({ nullable: true }) instagramHandle?: string. ArtistProfileMapper updated in both toDomain and toOrm. Then 'pnpm mikro-orm migration:create' is run from api/ directory.",
       "assertions": [
-        "Field decorated with @Property({ nullable: true })",
-        "Type is string (not String)",
+        "Field added to domain entity constructor (artists/domain/artist-profile.entity.ts)",
+        "ORM entity field decorated with @Property({ nullable: true })",
+        "ORM entity lives in infrastructure/persistence/entities/artist-profile-orm.entity.ts",
+        "ArtistProfileMapper.toDomain() and toOrm() updated to include instagramHandle",
         "Migration generated with pnpm mikro-orm migration:create from api/ directory",
         "No npm or yarn commands used"
       ]
@@ -76,6 +81,28 @@
         "exports: [MikroOrmModule] removed from the module",
         "MikroOrmModule.forFeature([...]) remains in imports",
         "No other changes needed"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Create a FindClientByIdUseCase that throws ClientNotFoundException when the client is not found in the given studio.",
+      "expected_output": "FindClientByIdUseCase in clients/application/use-cases/ injects IClientRepository via @Inject(CLIENT_REPOSITORY). execute({ id, studioId }) calls repository.findByIdAndStudio(id, studioId). Throws ClientNotFoundException (from clients/domain/client.exceptions.ts) when result is null.",
+      "assertions": [
+        "Use case is in clients/application/use-cases/find-client-by-id.use-case.ts",
+        "@Inject(CLIENT_REPOSITORY) used — not EntityManager directly",
+        "Throws ClientNotFoundException (domain exception), not generic NotFoundException",
+        "No MikroORM imports in the use case file"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "How should I bind a repository port to its MikroORM implementation in a NestJS module using hexagonal architecture?",
+      "expected_output": "In the module providers array, use the token-to-class pattern: { provide: XXX_REPOSITORY, useClass: MikroOrmXxxRepository }. The token XXX_REPOSITORY is a Symbol exported from domain/xxx.repository.port.ts. The implementation MikroOrmXxxRepository is in infrastructure/persistence/mikroorm-xxx.repository.ts and implements IXxxRepository. Do NOT inject MikroOrmXxxRepository directly in use cases — always inject via the token.",
+      "assertions": [
+        "{ provide: XXX_REPOSITORY, useClass: MikroOrmXxxRepository } pattern shown",
+        "XXX_REPOSITORY is a Symbol, not a string",
+        "Token comes from domain layer, not infrastructure",
+        "Use cases inject via @Inject(TOKEN), never concrete class"
       ]
     }
   ]

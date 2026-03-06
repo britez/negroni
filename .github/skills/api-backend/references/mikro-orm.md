@@ -24,17 +24,20 @@ Missing the `useFactory` `driver` → same error from `Configuration.validateOpt
 ## forFeature — correct usage
 
 ```ts
-// ✅ Correct — no exports
+// ✅ Correct — no exports, use XxxOrmEntity suffix
 @Module({
-  imports: [MikroOrmModule.forFeature([Client])],
-  providers: [ClientsService],
+  imports: [MikroOrmModule.forFeature([ClientOrmEntity])],
+  providers: [
+    { provide: CLIENT_REPOSITORY, useClass: MikroOrmClientRepository },
+    CreateClientUseCase,
+  ],
   controllers: [ClientsController],
 })
 export class ClientsModule {}
 
 // ❌ Wrong — causes UnknownExportException
 @Module({
-  imports: [MikroOrmModule.forFeature([Client])],
+  imports: [MikroOrmModule.forFeature([ClientOrmEntity])],
   exports: [MikroOrmModule],  // ❌ never do this
 })
 export class ClientsModule {}
@@ -75,6 +78,62 @@ id: string = uuidv4();
 // ❌ Wrong — TypeORM pattern, not MikroORM
 @PrimaryGeneratedColumn('uuid')
 id: string;
+```
+
+---
+
+## ORM entity vs Domain entity — key difference
+
+Negroni uses Hexagonal Architecture. **Domain entities** and **ORM entities** are separate classes:
+
+```
+Domain entity:  src/<module>/domain/<entity>.entity.ts
+                - Pure TypeScript, extends DomainEntity
+                - Zero @mikro-orm decorators, zero @ApiProperty
+                - Used by: use cases, repository ports
+
+ORM entity:     src/<module>/infrastructure/persistence/entities/<entity>-orm.entity.ts
+                - Has @Entity, @PrimaryKey, @Property, @ManyToOne etc.
+                - Name suffix: XxxOrmEntity
+                - Used by: MikroOrmXxxRepository, registered in forFeature([...])
+                - NEVER imported by domain/ or application/ layers
+
+Mapper:         src/<module>/infrastructure/persistence/<entity>.mapper.ts
+                - Static toDomain(orm: XxxOrmEntity): XxxDomain
+                - Static toOrm(domain: XxxDomain): XxxOrmEntity
+                - Bridge between layers
+```
+
+```ts
+// Domain entity (NO ORM decorators)
+export class Client extends DomainEntity {
+  constructor(
+    id: string,
+    public readonly studioId: string,
+    public fullName: string,
+    createdAt: Date,
+    updatedAt: Date,
+  ) { super(id, createdAt, updatedAt); }
+}
+
+// ORM entity (ALL @mikro-orm decorators here)
+@Entity({ tableName: 'client' })
+export class ClientOrmEntity {
+  @PrimaryKey({ type: 'uuid' })
+  id!: string;
+
+  @Property()
+  studioId!: string;
+
+  @Property()
+  fullName!: string;
+
+  @Property()
+  createdAt!: Date;
+
+  @Property({ onUpdate: () => new Date() })
+  updatedAt!: Date;
+}
 ```
 
 ---

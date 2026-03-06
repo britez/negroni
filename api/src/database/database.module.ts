@@ -7,6 +7,7 @@ import { AppConfig } from '../config/configuration';
 @Module({
   imports: [
     MikroOrmModule.forRootAsync({
+      driver: PostgreSqlDriver,
       useFactory: (config: ConfigService<AppConfig>) => {
         const db = config.get('database', { infer: true });
         return {
@@ -31,6 +32,5 @@ import { AppConfig } from '../config/configuration';
       inject: [ConfigService],
     }),
   ],
-  exports: [MikroOrmModule],
 })
 export class DatabaseModule {}

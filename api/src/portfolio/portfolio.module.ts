@@ -4,6 +4,5 @@ import { PortfolioItem } from './entities/portfolio-item.entity';
 
 @Module({
   imports: [MikroOrmModule.forFeature([PortfolioItem])],
-  exports: [MikroOrmModule],
 })
 export class PortfolioModule {}

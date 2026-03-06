@@ -1,0 +1,82 @@
+{
+  "skill_name": "api-backend",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Scaffold a complete 'tags' resource for studios: entity with studioId, name and color fields; DTO with class-validator; service with findAll/findOne/create/remove; controller at /studios/:studioId/tags protected by JwtGuard and StudioContextGuard; module wired in AppModule.",
+      "expected_output": "Entity uses crypto.randomUUID() PK, includes createdAt/updatedAt with new Date() defaults. em.create() passes explicit createdAt and updatedAt. Module has MikroOrmModule.forFeature([Tag]) without exports: [MikroOrmModule]. Controller uses @UseGuards(JwtGuard, StudioContextGuard). TagsModule imported in AppModule.",
+      "assertions": [
+        "PK uses crypto.randomUUID(), not uuid package, not @PrimaryGeneratedColumn",
+        "em.create() includes createdAt: now and updatedAt: now",
+        "TagsModule does NOT have exports: [MikroOrmModule]",
+        "Controller has @UseGuards(JwtGuard, StudioContextGuard)",
+        "TagsModule is imported in AppModule",
+        "No npm or yarn commands used — only pnpm"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Add a new background job SEND_WELCOME_EMAIL that sends a welcome email when a new user registers. The job payload must include userId and email.",
+      "expected_output": "NotificationJob enum gets SEND_WELCOME_EMAIL entry. SendWelcomeEmailPayload interface added in notifications.constants.ts. NotificationsService gets sendWelcomeEmail() method that enqueues the job with 3 attempts and exponential backoff. NotificationsProcessor gets a @Process handler for the new job. AuthService.register() calls notificationsService.sendWelcomeEmail() after user creation.",
+      "assertions": [
+        "NotificationJob.SEND_WELCOME_EMAIL added to enum",
+        "SendWelcomeEmailPayload interface defined with userId and email",
+        "sendWelcomeEmail() uses this.notificationQueue.add() not Queue injected elsewhere",
+        "Processor handler receives Job<SendWelcomeEmailPayload>",
+        "AuthService injects NotificationsService (not Queue directly)"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Create a FOUNDER-only endpoint GET /studios/:studioId/reports/revenue that returns total revenue grouped by month. Protect it so only FOUNDER role can access it.",
+      "expected_output": "Controller method uses @UseGuards(JwtGuard, RolesGuard, StudioContextGuard) and @Roles(StudioRole.FOUNDER). Route is GET /studios/:studioId/reports/revenue. ReportsService injected with EntityManager to query Payment entity grouped by month.",
+      "assertions": [
+        "@UseGuards includes JwtGuard, RolesGuard, and StudioContextGuard",
+        "@Roles(StudioRole.FOUNDER) decorator applied",
+        "StudioRole imported from @/common/enums/studio-role.enum",
+        "Query always filters by studioId (multi-tenancy)"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Add a new entity field 'instagramHandle' (optional string) to ArtistProfile and generate a migration.",
+      "expected_output": "ArtistProfile entity gets @Property({ nullable: true }) instagramHandle?: string. Then command 'pnpm mikro-orm migration:create' is run from api/ directory to generate the migration. NOT 'npm' or 'yarn'.",
+      "assertions": [
+        "Field decorated with @Property({ nullable: true })",
+        "Type is string (not String)",
+        "Migration generated with pnpm mikro-orm migration:create from api/ directory",
+        "No npm or yarn commands used"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Install the @nestjs/schedule package for cron jobs in the API.",
+      "expected_output": "Command is 'cd api && pnpm add @nestjs/schedule', NOT from repo root. ScheduleModule.forRoot() imported in AppModule.",
+      "assertions": [
+        "Package installed with 'cd api && pnpm add @nestjs/schedule'",
+        "Not installed from monorepo root",
+        "ScheduleModule.forRoot() added to AppModule imports"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Fix: The app crashes on startup with 'No driver specified' error from MikroORM.",
+      "expected_output": "DatabaseModule.forRootAsync updated to include driver: PostgreSqlDriver at BOTH the root level of forRootAsync AND inside the useFactory return object.",
+      "assertions": [
+        "driver: PostgreSqlDriver present at forRootAsync root level",
+        "driver: PostgreSqlDriver also present inside useFactory return object",
+        "Both placements use PostgreSqlDriver from @mikro-orm/postgresql"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Fix: A feature module crashes with 'UnknownExportException: Nest cannot export a provider/module that is not a part of the currently processed module'.",
+      "expected_output": "The offending module has 'exports: [MikroOrmModule]' removed. MikroOrmModule registered via forFeature does not need to be exported — EntityManager is globally available via forRootAsync.",
+      "assertions": [
+        "exports: [MikroOrmModule] removed from the module",
+        "MikroOrmModule.forFeature([...]) remains in imports",
+        "No other changes needed"
+      ]
+    }
+  ]
+}

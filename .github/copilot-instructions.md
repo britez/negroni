@@ -5,16 +5,20 @@
 **Negroni** is a multi-tenant SaaS ERP for tattoo studio management. It is a monorepo structured as follows:
 
 - `site/` — Public marketing landing page + SaaS frontend app (Vite 7 + React 19 + TypeScript + TailwindCSS 4)
-- `api/` — Backend REST API (NestJS + TypeScript + TypeORM + PostgreSQL) _(not scaffolded yet)_
+- `api/` — Backend REST API (NestJS 11 + TypeScript strict + MikroORM 6 + PostgreSQL 16)
 
 ## Monorepo structure
 
 ```
 negroni/
 ├── .github/
-│   ├── copilot-instructions.md   ← this file
-│   ├── instructions/             ← path-specific instructions
-│   └── skills/                   ← agent skills
+│   ├── copilot-instructions.md          ← this file
+│   ├── instructions/
+│   │   ├── site.instructions.md         ← rules for site/** (React + Tailwind)
+│   │   └── api.instructions.md          ← rules for api/** (NestJS + MikroORM)
+│   └── skills/
+│       ├── site-frontend/               ← frontend skill + evals + references
+│       └── api-backend/                 ← backend skill + evals + references
 ├── site/                         ← Vite + React frontend
 │   ├── src/
 │   │   ├── main.tsx              ← entry point

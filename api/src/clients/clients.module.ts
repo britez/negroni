@@ -4,6 +4,5 @@ import { Client } from './entities/client.entity';
 
 @Module({
   imports: [MikroOrmModule.forFeature([Client])],
-  exports: [MikroOrmModule],
 })
 export class ClientsModule {}

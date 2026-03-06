@@ -4,6 +4,5 @@ import { Appointment } from './entities/appointment.entity';
 
 @Module({
   imports: [MikroOrmModule.forFeature([Appointment])],
-  exports: [MikroOrmModule],
 })
 export class AppointmentsModule {}

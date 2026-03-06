@@ -4,6 +4,5 @@ import { Payment } from './entities/payment.entity';
 
 @Module({
   imports: [MikroOrmModule.forFeature([Payment])],
-  exports: [MikroOrmModule],
 })
 export class BillingModule {}

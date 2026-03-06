@@ -4,6 +4,5 @@ import { InventoryItem } from './entities/inventory-item.entity';
 
 @Module({
   imports: [MikroOrmModule.forFeature([InventoryItem])],
-  exports: [MikroOrmModule],
 })
 export class InventoryModule {}

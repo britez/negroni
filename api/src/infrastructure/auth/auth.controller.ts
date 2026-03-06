@@ -39,6 +39,10 @@ export class AuthController {
   }
 
   @ApiOperation({ summary: 'Login and obtain JWT tokens' })
+  @ApiResponse({ status: 200, description: 'Login successful. Returns accessToken + refreshToken + user (no password).' })
+  @ApiResponse({ status: 401, description: 'Invalid credentials or no active studio (code: NO_ACTIVE_STUDIO).' })
+  @ApiResponse({ status: 429, description: 'Too many login attempts. Try again later.' })
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @Post('login')
   async login(@Body() dto: LoginDto) {

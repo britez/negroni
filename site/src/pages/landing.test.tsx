@@ -18,14 +18,14 @@ describe('LandingPage', () => {
       render(<LandingPage />)
       expect(document.getElementById('features')).toBeInTheDocument()
     })
-  })
 
-  describe('anchor placeholders', () => {
-    it('renders the #pricing anchor for future US-003', () => {
+    it('renders the PricingSection', () => {
       render(<LandingPage />)
       expect(document.getElementById('pricing')).toBeInTheDocument()
     })
+  })
 
+  describe('anchor placeholders', () => {
     it('renders the #early-access anchor for future US-005', () => {
       render(<LandingPage />)
       expect(document.getElementById('early-access')).toBeInTheDocument()
@@ -46,14 +46,23 @@ describe('LandingPage', () => {
 
     it('renders the features section heading', () => {
       render(<LandingPage />)
-      expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
-        'Todo lo que tu estudio necesita',
-      )
+      expect(screen.getByRole('heading', { name: 'Todo lo que tu estudio necesita' })).toBeInTheDocument()
     })
 
     it('renders 6 feature cards', () => {
       render(<LandingPage />)
-      expect(screen.getAllByRole('article')).toHaveLength(6)
+      // 6 feature cards + 4 pricing cards = 10 articles
+      expect(screen.getAllByRole('article')).toHaveLength(10)
+    })
+
+    it('renders the pricing section heading', () => {
+      render(<LandingPage />)
+      expect(screen.getByRole('heading', { name: 'Planes para cada estudio' })).toBeInTheDocument()
+    })
+
+    it('renders the 4 pricing plan cards', () => {
+      render(<LandingPage />)
+      expect(screen.getByText('Más popular')).toBeInTheDocument()
     })
   })
 })

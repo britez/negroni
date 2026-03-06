@@ -13,6 +13,11 @@ describe('LandingPage', () => {
       render(<LandingPage />)
       expect(document.getElementById('hero')).toBeInTheDocument()
     })
+
+    it('renders the FeaturesSection', () => {
+      render(<LandingPage />)
+      expect(document.getElementById('features')).toBeInTheDocument()
+    })
   })
 
   describe('anchor placeholders', () => {
@@ -33,10 +38,22 @@ describe('LandingPage', () => {
       expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument()
     })
 
-    it('renders both CTA buttons', () => {
+    it('renders both hero CTA buttons', () => {
       render(<LandingPage />)
       expect(screen.getByRole('button', { name: 'Comenzar gratis' })).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Ver planes' })).toBeInTheDocument()
+    })
+
+    it('renders the features section heading', () => {
+      render(<LandingPage />)
+      expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(
+        'Todo lo que tu estudio necesita',
+      )
+    })
+
+    it('renders 6 feature cards', () => {
+      render(<LandingPage />)
+      expect(screen.getAllByRole('article')).toHaveLength(6)
     })
   })
 })

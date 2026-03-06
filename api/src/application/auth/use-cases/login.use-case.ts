@@ -37,7 +37,10 @@ export class LoginUseCase implements UseCase<LoginInput, AuthTokens> {
 
     const studios = await this.membershipRepository.findActiveStudiosForUser(user.id);
     if (studios.length === 0) {
-      throw new UnauthorizedException('No active studio found for this user');
+      throw new UnauthorizedException({
+        code: 'NO_ACTIVE_STUDIO',
+        message: 'No active studio found for this user',
+      });
     }
 
     const studio = studios[0];

@@ -26,8 +26,14 @@ export class HttpExceptionFilter implements ExceptionFilter {
         ? exceptionResponse
         : (exceptionResponse as Record<string, unknown>).message ?? 'An error occurred';
 
+    const code =
+      typeof exceptionResponse !== 'string'
+        ? (exceptionResponse as Record<string, unknown>).code
+        : undefined;
+
     response.status(status).json({
       statusCode: status,
+      ...(code !== undefined && { code }),
       error,
       message,
       path: request.url,

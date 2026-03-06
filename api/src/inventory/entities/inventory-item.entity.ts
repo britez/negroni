@@ -1,7 +1,7 @@
 import { Entity, PrimaryKey, Property, ManyToOne } from '@mikro-orm/core';
 import { randomUUID } from 'crypto';
 import { ApiProperty } from '@nestjs/swagger';
-import { Studio } from '../../studios/entities/studio.entity';
+import { StudioOrmEntity } from '../../studios/infrastructure/persistence/entities/studio-orm.entity';
 
 @Entity({ tableName: 'inventory_item' })
 export class InventoryItem {
@@ -9,8 +9,8 @@ export class InventoryItem {
   @PrimaryKey({ type: 'uuid' })
   id: string = randomUUID();
 
-  @ManyToOne(() => Studio)
-  studio!: Studio;
+  @ManyToOne(() => StudioOrmEntity)
+  studio!: StudioOrmEntity;
 
   @ApiProperty({ example: 'Black Ink 1oz' })
   @Property()

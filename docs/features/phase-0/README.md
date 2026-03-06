@@ -21,8 +21,10 @@
 | [US-009](./US-009-seo-basico.md) | SEO Básico | 🟠 Alta | 2 | ⬜ Pendiente |
 | [US-010](./US-010-analytics-integration.md) | Analytics Integration | 🟠 Alta | 1 | ⬜ Pendiente |
 | [US-011](./US-011-deploy-domain.md) | Deploy & Dominio en Producción | 🟠 Alta | 2 | ⬜ Pendiente |
+| [US-012](./US-012-landing-header-navbar.md) | Landing Header / Navbar | 🔴 Crítica | 2 | ⬜ Pendiente |
+| [US-013](./US-013-ux-writing-copys.md) | UX Writing: Copys y Microcopy | 🔴 Crítica | 3 | ⬜ Pendiente |
 
-**Total estimado: 26 puntos**
+**Total estimado: 31 puntos**
 
 ---
 
@@ -30,7 +32,9 @@
 
 ```
 Sprint 1 (fundaciones)
-  └── US-008 Footer (base de navegación y legales)
+  └── US-013 UX Writing (leer antes de arrancar — define todos los textos)
+  └── US-012 Landing Header / Navbar
+  └── US-008 Footer
   └── US-001 Hero Section
   └── US-002 Features Section
   └── US-003 Pricing Section
@@ -52,12 +56,16 @@ Sprint 3 (lanzamiento)
 ## Dependencias entre historias
 
 ```
+US-013 ──────────────────────────────────────────► US-001..012 (define textos de todos los componentes)
+US-012 ──────────────────────────────────────────► US-001..008 (layout envuelve todo)
+US-012 ──────────────────────────────────────────► US-006 (AuthLayout excluye el navbar)
 US-001 ──────────────────────────────────────────► US-005
 US-003 ──────────────────────────────────────────► US-005
 US-008 ──────────────────────────────────────────► US-006 (términos/privacidad)
+US-002, 003, 007 ────────────────────────────────► US-012 (anchor IDs para navegación)
 US-009 ──────────────────────────────────────────► US-011 (dominio canónico)
 US-010 ──────────────────────────────────────────► US-011 (dominio de Plausible)
-US-001..010 ─────────────────────────────────────► US-011 (go-live requiere todo listo)
+US-001..012 ─────────────────────────────────────► US-011 (go-live requiere todo listo)
 ```
 
 ---

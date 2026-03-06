@@ -1,44 +1,45 @@
 import { Entity, PrimaryKey, Property, ManyToOne, Enum } from '@mikro-orm/core';
-import { randomUUID } from 'crypto';
-import { ApiProperty } from '@nestjs/swagger';
-import { UserOrmEntity } from '../../users/infrastructure/persistence/entities/user-orm.entity';
-import { Studio } from './studio.entity';
-import { StudioRole } from '../../common/enums/studio-role.enum';
+import { StudioOrmEntity } from './studio-orm.entity';
+import { UserOrmEntity } from '@/users/infrastructure/persistence/entities/user-orm.entity';
+import { StudioRole } from '@/common/enums/studio-role.enum';
 
 export type MembershipStatus = 'pending' | 'active' | 'suspended';
 
 @Entity({ tableName: 'studio_membership' })
-export class StudioMembership {
-  @ApiProperty()
+export class StudioMembershipOrmEntity {
   @PrimaryKey({ type: 'uuid' })
-  id: string = randomUUID();
+  id!: string;
 
-  @ManyToOne(() => Studio)
-  studio!: Studio;
+  @ManyToOne(() => StudioOrmEntity)
+  studio!: StudioOrmEntity;
+
+  @Property()
+  studioId!: string;
 
   @ManyToOne(() => UserOrmEntity)
   user!: UserOrmEntity;
 
-  @ApiProperty({ enum: StudioRole })
+  @Property()
+  userId!: string;
+
   @Enum({ items: () => StudioRole })
   role!: StudioRole;
 
-  @ApiProperty({ enum: ['pending', 'active', 'suspended'] })
   @Enum({ items: () => ['pending', 'active', 'suspended'] })
   status: MembershipStatus = 'pending';
 
-  @ApiProperty({ nullable: true, example: 30 })
   @Property({ nullable: true, type: 'decimal' })
   commissionPct?: number;
 
   @ManyToOne(() => UserOrmEntity, { nullable: true })
   invitedBy?: UserOrmEntity;
 
-  @ApiProperty()
-  @Property()
-  createdAt: Date = new Date();
+  @Property({ nullable: true })
+  invitedById?: string;
 
-  @ApiProperty()
+  @Property()
+  createdAt!: Date;
+
   @Property({ onUpdate: () => new Date() })
-  updatedAt: Date = new Date();
+  updatedAt!: Date;
 }

@@ -1,0 +1,45 @@
+<svg width="160" height="40" viewBox="0 0 160 40" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Negroni">
+  <!-- Icon: Rocks Glass -->
+  <g transform="translate(0, 2)">
+    <!-- Glass body -->
+    <path d="M2 3 L30 3 L27.5 29 L4.5 29 Z"
+      stroke="#f59e0b" stroke-width="1.6" stroke-linejoin="round"
+      fill="#f59e0b" fill-opacity="0.08"/>
+    <!-- Rim -->
+    <line x1="2" y1="3" x2="30" y2="3"
+      stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- Thick base (rocks glass characteristic) -->
+    <rect x="3.5" y="28" width="25" height="6" rx="1.5"
+      fill="#f59e0b" fill-opacity="0.38" stroke="#f59e0b" stroke-width="1.4"/>
+    <!-- Liquid line (dashed) -->
+    <line x1="6" y1="16" x2="26" y2="16"
+      stroke="#f59e0b" stroke-width="0.9" opacity="0.45" stroke-dasharray="2.5 1.8"/>
+    <!-- Ice cube large -->
+    <rect x="8" y="17.5" width="9" height="8" rx="1.8"
+      fill="#f59e0b" fill-opacity="0.2" stroke="#f59e0b" stroke-width="1" opacity="0.7"/>
+    <!-- Ice cube small -->
+    <rect x="18" y="19.5" width="6.5" height="6" rx="1.4"
+      fill="#f59e0b" fill-opacity="0.15" stroke="#f59e0b" stroke-width="1" opacity="0.6"/>
+    <!-- Orange slice on rim -->
+    <circle cx="27" cy="3" r="4.8"
+      fill="#f59e0b" fill-opacity="0.15" stroke="#f59e0b" stroke-width="1.2"/>
+    <circle cx="27" cy="3" r="1.9" fill="#f59e0b"/>
+    <!-- Slice segments -->
+    <line x1="27" y1="-1.2" x2="27" y2="7.2"
+      stroke="#f59e0b" stroke-width="0.7" opacity="0.55"/>
+    <line x1="22.2" y1="3" x2="31.8" y2="3"
+      stroke="#f59e0b" stroke-width="0.7" opacity="0.55"/>
+    <line x1="23.6" y1="0.4" x2="30.4" y2="5.6"
+      stroke="#f59e0b" stroke-width="0.6" opacity="0.38"/>
+    <line x1="30.4" y1="0.4" x2="23.6" y2="5.6"
+      stroke="#f59e0b" stroke-width="0.6" opacity="0.38"/>
+  </g>
+  <!-- Wordmark -->
+  <text
+    x="42" y="28"
+    font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+    font-size="22"
+    font-weight="800"
+    letter-spacing="-0.4"
+    fill="#f59e0b">negroni</text>
+</svg>

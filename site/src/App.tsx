@@ -1,9 +1,11 @@
 import { createBrowserRouter, RouterProvider, Outlet } from 'react-router-dom'
 import { Navbar } from '@/components/shared/navbar'
 import { Footer } from '@/components/shared/footer'
+import { AuthGuard } from '@/components/shared/auth-guard'
 import { LandingPage } from '@/pages/landing'
 import { LoginPage } from '@/pages/login-page'
 import { RegisterPage } from '@/pages/register-page'
+import { DashboardPage } from '@/pages/dashboard'
 import { TermsPage } from '@/pages/terms-page'
 import { PrivacyPage } from '@/pages/privacy-page'
 import './index.css'
@@ -34,8 +36,21 @@ const router = createBrowserRouter([
   {
     element: <AuthLayout />,
     children: [
-      { path: '/login', element: <LoginPage /> },
-      { path: '/register', element: <RegisterPage /> },
+      // Public-only routes — redirect authenticated users to /dashboard
+      {
+        element: <AuthGuard requireAuth={false} />,
+        children: [
+          { path: '/login', element: <LoginPage /> },
+          { path: '/register', element: <RegisterPage /> },
+        ],
+      },
+      // Protected routes — redirect unauthenticated users to /login
+      {
+        element: <AuthGuard requireAuth={true} />,
+        children: [
+          { path: '/dashboard', element: <DashboardPage /> },
+        ],
+      },
     ],
   },
 ])

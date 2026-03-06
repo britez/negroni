@@ -90,6 +90,38 @@ export function ArtistCard({ name, styles }: ArtistCardProps) {
 - **Client/UI state**: Zustand stores in `src/store/`.
 - **Form state**: React Hook Form (`react-hook-form`) with Zod schema validation.
 
+### ⚠️ Domain hook rule — non-negotiable
+
+Never call `useQuery` or `useMutation` directly from a component.
+Always encapsulate them in a **domain-oriented custom hook** co-located with the feature:
+
+```ts
+// ✅ Correct — hook encapsulates server interaction
+// src/features/clients/hooks/use-create-client.ts
+export function useCreateClient() {
+  return useMutation({
+    mutationFn: (dto: CreateClientDto) => api.post('/clients', dto).then(r => r.data),
+  })
+}
+
+// src/features/clients/components/client-form.tsx
+export function ClientForm() {
+  const { mutate, isPending } = useCreateClient() // ✅ consumes the hook
+  // ...
+}
+```
+
+```ts
+// ❌ Wrong — useMutation/useQuery called directly inside a component
+export function ClientForm() {
+  const { mutate } = useMutation({ mutationFn: createClient }) // ❌
+}
+```
+
+Hook location:
+- Feature-specific: `src/features/<feature>/hooks/use-<action>.ts`
+- Shared cross-feature: `src/hooks/use-<action>.ts`
+
 ## API integration
 
 - All HTTP calls via an Axios instance configured in `src/lib/axios.ts`.

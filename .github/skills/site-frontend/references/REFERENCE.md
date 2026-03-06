@@ -57,6 +57,10 @@ export type { Client } from './types'
 
 ## React Query templates
 
+> **Rule:** Never call `useQuery` or `useMutation` directly from a component.
+> Encapsulate them in a domain hook co-located with the feature.
+> Components only consume hooks — they never own server-interaction logic.
+
 ### Query (read)
 ```ts
 // src/features/clients/hooks/use-clients.ts

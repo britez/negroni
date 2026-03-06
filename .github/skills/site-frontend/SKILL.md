@@ -93,9 +93,10 @@ See [REFERENCE.md](references/REFERENCE.md#feature-templates) for scaffold templ
 ## Step-by-step: integrating an API call
 
 1. All HTTP via the Axios instance at `src/lib/axios.ts`.
-2. Wrap in a React Query hook: `useQuery` for reads, `useMutation` for writes.
+2. Wrap in a **domain hook**: `useQuery` for reads → `use-<resource>.ts`; `useMutation` for writes → `use-<action>-<resource>.ts`.
 3. Query key convention: `[resource, id?]` — e.g. `['clients', studioId]`.
-4. Never call `api` directly from a component; always through a hook.
+4. **Never call `useQuery` / `useMutation` directly from a component** — always through a domain hook.
+5. Co-locate the hook inside the feature: `src/features/<feature>/hooks/use-<action>.ts`.
 
 See [REFERENCE.md](references/REFERENCE.md#react-query-templates) for templates.
 

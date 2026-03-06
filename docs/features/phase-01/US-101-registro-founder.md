@@ -23,25 +23,33 @@ El registro es el primer paso del onboarding real. Crea tres recursos de forma a
 
 | Capa | Estado | Notas |
 |---|:---:|---|
-| `POST /api/v1/auth/register` | ✅ Implementado | Crea User + Studio + Membership. Devuelve `accessToken` + `refreshToken` en cookie. |
-| `RegisterDto` | ✅ Implementado | `email`, `password`, `fullName`, `studioName`, `studioSlug` |
+| `POST /api/v1/auth/register` | ✅ Implementado | Crea User + Studio + Membership. Devuelve `accessToken` + `refreshToken` en **body** (JWT stateless — sin cookie). |
+| `POST /api/v1/auth/login` | ✅ Implementado | Devuelve tokens en body. |
+| `POST /api/v1/auth/refresh` | ✅ Implementado | Acepta `refreshToken` en body, devuelve nuevos tokens. |
+| `RegisterDto` | ✅ Implementado | `email`, `password` (fuerza mayúscula + número), `fullName`, `studioName`, `studioSlug` |
+| Rate limiting `/register` | ✅ Implementado | `@Throttle` — 5 intentos / 60s |
+| Slug fallback | ✅ Implementado | Hasta 5 intentos con sufijo `-2`…`-5` |
+| Tests unitarios use cases | ✅ Implementado | 12 tests — `RegisterFounderUseCase` |
+| Tests controller (supertest) | ✅ Implementado | 16 tests — `AuthController` con mocks |
+| Tests e2e (DB real) | ✅ Implementado | 12 tests — `auth.e2e-spec.ts` contra PostgreSQL |
+| Swagger `@ApiResponse` | ✅ Implementado | 201 / 400 / 409 en `/auth/register` |
 | Página `/register` (frontend) | ⚠️ Placeholder | UI existe (US-006), no conectada a la API |
 | Zustand auth store | ❌ Falta crear | `src/store/use-auth-store.ts` |
 | React Query mutation hook | ❌ Falta crear | `src/features/auth/hooks/use-register.ts` |
 | Axios instance con interceptors | ❌ Falta crear | `src/lib/axios.ts` |
-| Redirect post-registro | ❌ Falta definir | ¿A dónde va el usuario después de registrarse? → `/dashboard` |
+| Redirect post-registro | ❌ Falta implementar | Tras registro exitoso → `/dashboard` |
 
 ---
 
 ## Criterios de Aceptación (generales)
 
-- [ ] Un founder puede crear su cuenta con: nombre completo, email, contraseña y nombre del estudio
+- [x] Un founder puede crear su cuenta con: nombre completo, email, contraseña y nombre del estudio
 - [ ] El slug del estudio se genera automáticamente desde el nombre del estudio (frontend)
-- [ ] Si el email ya existe, se muestra un error específico (no genérico)
-- [ ] Si el slug ya existe, el backend genera uno alternativo con sufijo numérico (ver tarea backend)
-- [ ] El usuario queda autenticado inmediatamente tras el registro (sin verificar email en MVP)
+- [x] Si el email ya existe, se muestra un error específico (no genérico)
+- [x] Si el slug ya existe, el backend genera uno alternativo con sufijo numérico (ver tarea backend)
+- [x] El usuario queda autenticado inmediatamente tras el registro (sin verificar email en MVP)
 - [ ] El `accessToken` se guarda en memoria (Zustand), nunca en `localStorage`
-- [ ] El `refreshToken` viaja en cookie `httpOnly` — el frontend no lo maneja directamente
+- [ ] ~~El `refreshToken` viaja en cookie `httpOnly`~~ → **Decisión arquitectónica:** JWT stateless — `refreshToken` se devuelve en body. El frontend lo guarda en memoria junto al `accessToken`. Sin endpoint de logout.
 - [ ] Tras el registro exitoso, el usuario es redirigido a `/dashboard`
 
 ---
@@ -54,35 +62,28 @@ El registro es el primer paso del onboarding real. Crea tres recursos de forma a
 
 El servicio existe pero tiene gaps que deben resolverse antes de conectar el frontend:
 
-- [ ] **Slug auto-fallback:** si el `studioSlug` enviado ya existe, reintentar hasta 3 veces con sufijo (`-2`, `-3`, etc.) antes de devolver error. Actualmente lanza `ConflictException` inmediatamente.
-  ```ts
-  // auth.service.ts — lógica sugerida
-  let slug = dto.studioSlug
-  let attempt = 1
-  while (await this.studiosService.slugExists(slug)) {
-    slug = `${dto.studioSlug}-${++attempt}`
-    if (attempt > 5) throw new ConflictException('Could not generate unique slug')
-  }
-  ```
-- [ ] **Rate limiting en `/auth/register`:** aplicar `@Throttle({ default: { limit: 5, ttl: 60000 } })` para evitar spam de cuentas.
-- [ ] **Validación de contraseña robusta** en `RegisterDto`: agregar `@Matches(/[A-Z]/)` y `@Matches(/[0-9]/)` con mensajes descriptivos.
-- [ ] **Respuesta del registro** no debe incluir `password` ni `password_hash` en el objeto `user` devuelto. Verificar que `ClassSerializerInterceptor` + `@Exclude()` en la entidad funcione correctamente.
-- [ ] **Test de integración** para `POST /api/v1/auth/register`:
-  - Caso happy path: crea user + studio + membership
-  - Caso email duplicado: 409 `ConflictException`
-  - Caso slug duplicado: resuelve con sufijo
-  - Caso password inválida: 400 con mensaje de campo
+- [x] **Slug auto-fallback:** hasta 5 intentos con sufijo (`-2`…`-5`). Implementado en `RegisterFounderUseCase.createStudioWithFallback()`.
+- [x] **Rate limiting en `/auth/register`:** `@Throttle({ default: { limit: 5, ttl: 60000 } })` aplicado.
+- [x] **Validación de contraseña robusta** en `RegisterDto`: `@Matches(/[A-Z]/)` y `@Matches(/[0-9]/)` con mensajes descriptivos.
+- [x] **Respuesta del registro** no incluye `password` — eliminada por destructuring en `issueAuthTokens()` helper.
+- [x] **Tests** para `POST /api/v1/auth/register`:
+  - 12 tests unitarios en `register-founder.use-case.spec.ts`
+  - 16 tests de controller en `auth.controller.spec.ts` (supertest + mocks)
+  - 12 tests e2e en `test/auth.e2e-spec.ts` (AppModule + PostgreSQL real)
 
 ### B-101.2 — Endpoint `POST /api/v1/auth/logout`
 
-- [ ] Verificar que el endpoint limpia la cookie `refresh_token` correctamente en producción (flag `secure: true`).
-- [ ] Agregar `@UseGuards(JwtGuard)` al endpoint de logout — solo usuarios autenticados pueden hacer logout.
+> **⚠️ Decisión arquitectónica — N/A en MVP:** Se adoptó JWT stateless. Los tokens viajan en body (no en cookie), por lo que no hay cookie que limpiar. El logout es responsabilidad del frontend (limpiar el store Zustand). No existe endpoint de logout en el backend.
+
+- [x] ~~Limpiar cookie `refresh_token`~~ → N/A (stateless)
+- [x] ~~`@UseGuards(JwtGuard)` en logout~~ → N/A (endpoint eliminado)
 
 ### B-101.3 — Swagger documentation
 
-- [ ] `@ApiOperation` y `@ApiResponse` completos en `AuthController`:
-  - `register`: `201`, `400` (validación), `409` (email duplicado)
-  - Documentar el schema de `AuthTokens` response
+- [x] `@ApiOperation` y `@ApiResponse` completos en `AuthController`:
+  - `register`: `201`, `400` (validación), `409` (email duplicado / slug irresolvable)
+  - `login`: `@ApiOperation` con summary
+  - `refresh`: `@ApiOperation` con summary
 
 ---
 
@@ -266,20 +267,23 @@ Definir los estados del indicador visual de fortaleza de contraseña:
 }
 ```
 
-**Response 201:**
+**Response 201:** _(todos los responses se envuelven en `{ "data": ... }` por `TransformInterceptor`)_
 ```json
 {
-  "accessToken": "eyJ...",
-  "user": {
-    "id": "uuid",
-    "email": "maria@inkstudio.ar",
-    "fullName": "María García",
-    "studioId": "uuid",
-    "role": "founder"
+  "data": {
+    "accessToken": "eyJ...",
+    "refreshToken": "eyJ...",
+    "user": {
+      "id": "uuid",
+      "email": "maria@inkstudio.ar",
+      "fullName": "María García",
+      "createdAt": "2026-03-06T21:00:00.000Z",
+      "updatedAt": "2026-03-06T21:00:00.000Z"
+    }
   }
 }
 ```
-+ Cookie `refresh_token` (httpOnly, secure en prod)
+> **⚠️ Gap pendiente:** el objeto `user` aún no incluye `studioId` ni `role`. El frontend deberá extraerlos del payload del JWT (`accessToken`) hasta que se añadan al response. Ver tarea F-101.2.
 
 **Response 409:**
 ```json
@@ -308,13 +312,14 @@ Definir los estados del indicador visual de fortaleza de contraseña:
 
 ## Definition of Done
 
-### Backend ✅
-- [ ] `POST /api/v1/auth/register` crea User + Studio + Membership de forma atómica
-- [ ] Slug duplicado resuelto con fallback automático
-- [ ] Rate limiting aplicado en el endpoint
-- [ ] Password sin `@Exclude()` leak en ninguna respuesta
-- [ ] Tests de integración pasando con los 4 casos de prueba definidos
-- [ ] Swagger documentado con `@ApiResponse` para 201, 400 y 409
+### Backend ✅ — COMPLETADO
+- [x] `POST /api/v1/auth/register` crea User + Studio + Membership de forma atómica
+- [x] Slug duplicado resuelto con fallback automático (hasta 5 intentos)
+- [x] Rate limiting aplicado en el endpoint (`@Throttle` 5/60s)
+- [x] Password sin leak en ninguna respuesta (destructuring en `issueAuthTokens`)
+- [x] **40 tests pasando:** 12 unitarios (use case) + 16 controller (supertest) + 12 e2e (DB real)
+- [x] Swagger documentado con `@ApiResponse` para 201, 400 y 409
+- [x] ~~B-101.2 logout~~ → N/A por arquitectura JWT stateless
 
 ### Frontend ✅
 - [ ] `src/lib/axios.ts` creado con `withCredentials: true`

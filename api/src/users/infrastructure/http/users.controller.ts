@@ -1,18 +1,20 @@
 import { Controller, Get, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { UsersService } from './users.service';
-import { JwtGuard, CurrentUser, JwtPayload } from '../common';
+import { JwtGuard, CurrentUser, JwtPayload } from '@/common';
+import { FindUserByIdUseCase } from '../../application/use-cases/find-user-by-id.use-case';
 
 @ApiTags('users')
 @ApiBearerAuth('access-token')
 @UseGuards(JwtGuard)
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(private readonly findUserByIdUseCase: FindUserByIdUseCase) {}
 
   @ApiOperation({ summary: 'Get current authenticated user profile' })
   @Get('me')
   async getProfile(@CurrentUser() currentUser: JwtPayload) {
-    return this.usersService.findById(currentUser.sub);
+    const user = await this.findUserByIdUseCase.execute(currentUser.sub);
+    const { password: _, ...profile } = user;
+    return profile;
   }
 }

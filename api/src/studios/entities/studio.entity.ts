@@ -1,7 +1,7 @@
 import { Entity, PrimaryKey, Property, ManyToOne, Enum } from '@mikro-orm/core';
 import { randomUUID } from 'crypto';
 import { ApiProperty } from '@nestjs/swagger';
-import { User } from '../../users/entities/user.entity';
+import { UserOrmEntity } from '../../users/infrastructure/persistence/entities/user-orm.entity';
 
 export type StudioPlan = 'free' | 'pro' | 'studio' | 'enterprise';
 
@@ -19,8 +19,8 @@ export class Studio {
   @Property({ unique: true })
   slug!: string;
 
-  @ManyToOne(() => User)
-  founder!: User;
+  @ManyToOne(() => UserOrmEntity)
+  founder!: UserOrmEntity;
 
   @ApiProperty({ enum: ['free', 'pro', 'studio', 'enterprise'] })
   @Enum({ items: () => ['free', 'pro', 'studio', 'enterprise'] })

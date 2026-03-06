@@ -6,7 +6,7 @@ import {
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Studio } from './entities/studio.entity';
 import { StudioMembership } from './entities/studio-membership.entity';
-import { User } from '../users/entities/user.entity';
+import { User } from '../users/domain/user.entity';
 import { StudioRole } from '../common/enums/studio-role.enum';
 
 @Injectable()

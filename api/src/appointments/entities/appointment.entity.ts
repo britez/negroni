@@ -2,7 +2,7 @@ import { Entity, PrimaryKey, Property, ManyToOne, Enum } from '@mikro-orm/core';
 import { randomUUID } from 'crypto';
 import { ApiProperty } from '@nestjs/swagger';
 import { Studio } from '../../studios/entities/studio.entity';
-import { User } from '../../users/entities/user.entity';
+import { UserOrmEntity } from '../../users/infrastructure/persistence/entities/user-orm.entity';
 import { Client } from '../../clients/entities/client.entity';
 
 export enum AppointmentStatus {
@@ -22,8 +22,8 @@ export class Appointment {
   @ManyToOne(() => Studio)
   studio!: Studio;
 
-  @ManyToOne(() => User)
-  artist!: User;
+  @ManyToOne(() => UserOrmEntity)
+  artist!: UserOrmEntity;
 
   @ManyToOne(() => Client)
   client!: Client;

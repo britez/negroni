@@ -1,7 +1,7 @@
 import { Entity, PrimaryKey, Property, ManyToOne, Enum } from '@mikro-orm/core';
 import { randomUUID } from 'crypto';
 import { ApiProperty } from '@nestjs/swagger';
-import { User } from '../../users/entities/user.entity';
+import { UserOrmEntity } from '../../users/infrastructure/persistence/entities/user-orm.entity';
 import { Studio } from './studio.entity';
 import { StudioRole } from '../../common/enums/studio-role.enum';
 
@@ -16,8 +16,8 @@ export class StudioMembership {
   @ManyToOne(() => Studio)
   studio!: Studio;
 
-  @ManyToOne(() => User)
-  user!: User;
+  @ManyToOne(() => UserOrmEntity)
+  user!: UserOrmEntity;
 
   @ApiProperty({ enum: StudioRole })
   @Enum({ items: () => StudioRole })
@@ -31,8 +31,8 @@ export class StudioMembership {
   @Property({ nullable: true, type: 'decimal' })
   commissionPct?: number;
 
-  @ManyToOne(() => User, { nullable: true })
-  invitedBy?: User;
+  @ManyToOne(() => UserOrmEntity, { nullable: true })
+  invitedBy?: UserOrmEntity;
 
   @ApiProperty()
   @Property()

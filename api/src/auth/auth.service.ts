@@ -11,7 +11,7 @@ import { StudiosService } from '../studios/studios.service';
 import { AppConfig } from '../config/configuration';
 import { StudioRole } from '../common/enums/studio-role.enum';
 import { JwtPayload } from '../common/decorators/current-user.decorator';
-import { User } from '../users/entities/user.entity';
+import { User } from '../users/domain/user.entity';
 
 export interface AuthTokens {
   accessToken: string;

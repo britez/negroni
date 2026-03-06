@@ -1,46 +1,36 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
-import { EntityManager } from '@mikro-orm/postgresql';
-import * as bcrypt from 'bcrypt';
-import { User } from './entities/user.entity';
+import { Injectable } from '@nestjs/common';
+import { User } from './domain/user.entity';
+import { CreateUserUseCase } from './application/use-cases/create-user.use-case';
+import { FindUserByIdUseCase } from './application/use-cases/find-user-by-id.use-case';
+import { FindUserByEmailUseCase } from './application/use-cases/find-user-by-email.use-case';
+import { ValidatePasswordUseCase } from './application/use-cases/validate-password.use-case';
 
-const BCRYPT_ROUNDS = 12;
-
+/**
+ * Thin facade kept for AuthModule backward compatibility.
+ * Will be removed in the auth hexagonal refactor (Commit 10).
+ */
 @Injectable()
 export class UsersService {
-  constructor(private readonly em: EntityManager) {}
+  constructor(
+    private readonly createUserUseCase: CreateUserUseCase,
+    private readonly findUserByIdUseCase: FindUserByIdUseCase,
+    private readonly findUserByEmailUseCase: FindUserByEmailUseCase,
+    private readonly validatePasswordUseCase: ValidatePasswordUseCase,
+  ) {}
 
   async findById(id: string): Promise<User> {
-    const user = await this.em.findOne(User, { id });
-    if (!user) {
-      throw new NotFoundException(`User ${id} not found`);
-    }
-    return user;
+    return this.findUserByIdUseCase.execute(id);
   }
 
   async findByEmail(email: string): Promise<User | null> {
-    return this.em.findOne(User, { email });
+    return this.findUserByEmailUseCase.execute(email);
   }
 
   async create(email: string, password: string, fullName: string): Promise<User> {
-    const existing = await this.findByEmail(email);
-    if (existing) {
-      throw new ConflictException('A user with this email already exists');
-    }
-
-    const hashed = await bcrypt.hash(password, BCRYPT_ROUNDS);
-    const now = new Date();
-    const user = this.em.create(User, {
-      email,
-      password: hashed,
-      fullName,
-      createdAt: now,
-      updatedAt: now,
-    });
-    await this.em.persistAndFlush(user);
-    return user;
+    return this.createUserUseCase.execute({ email, password, fullName });
   }
 
   async validatePassword(user: User, plainPassword: string): Promise<boolean> {
-    return bcrypt.compare(plainPassword, user.password);
+    return this.validatePasswordUseCase.execute(user, plainPassword);
   }
 }

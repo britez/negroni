@@ -1,7 +1,7 @@
 import { Entity, PrimaryKey, Property, ManyToOne } from '@mikro-orm/core';
 import { randomUUID } from 'crypto';
 import { ApiProperty } from '@nestjs/swagger';
-import { User } from '../../users/entities/user.entity';
+import { UserOrmEntity } from '../../users/infrastructure/persistence/entities/user-orm.entity';
 import { Studio } from '../../studios/entities/studio.entity';
 
 @Entity({ tableName: 'portfolio_item' })
@@ -10,8 +10,8 @@ export class PortfolioItem {
   @PrimaryKey({ type: 'uuid' })
   id: string = randomUUID();
 
-  @ManyToOne(() => User)
-  artist!: User;
+  @ManyToOne(() => UserOrmEntity)
+  artist!: UserOrmEntity;
 
   @ManyToOne(() => Studio)
   studio!: Studio;

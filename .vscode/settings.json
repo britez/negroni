@@ -1,0 +1,45 @@
+{
+  // ─── GitHub Copilot ────────────────────────────────────────────────────────
+  "github.copilot.chat.codeGeneration.useInstructionFiles": true,
+
+  // ─── Editor ───────────────────────────────────────────────────────────────
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+
+  // ─── TypeScript ───────────────────────────────────────────────────────────
+  "typescript.tsdk": "site/node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+
+  // ─── ESLint ───────────────────────────────────────────────────────────────
+  "eslint.workingDirectories": [
+    { "directory": "site", "changeProcessCWD": true },
+    { "directory": "api", "changeProcessCWD": true }
+  ],
+
+  // ─── TailwindCSS ──────────────────────────────────────────────────────────
+  "tailwindCSS.experimental.configFile": null,
+  "tailwindCSS.includeLanguages": {
+    "typescript": "html",
+    "typescriptreact": "html"
+  },
+
+  // ─── Files ────────────────────────────────────────────────────────────────
+  "files.associations": {
+    "*.css": "css"
+  },
+  "files.exclude": {
+    "**/node_modules": true,
+    "**/.git": true,
+    "**/dist": true
+  },
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/.pnpm-store": true
+  }
+}

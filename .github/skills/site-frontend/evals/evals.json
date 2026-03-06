@@ -1,0 +1,54 @@
+{
+  "skill_name": "site-frontend",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Create a reusable Button component in src/components/ui/ with variants: primary, secondary, and destructive. Use TailwindCSS classes.",
+      "expected_output": "A Button.tsx file with named export, ButtonProps interface, no React.FC, three style variants using Tailwind utility classes, no tailwind.config.js created, no @tailwind directives in CSS."
+    },
+    {
+      "id": 2,
+      "prompt": "Add TailwindCSS brand colors for Negroni (orange palette) to the project.",
+      "expected_output": "index.css updated with @theme { --color-brand-*: ... } tokens. No tailwind.config.js created. No @tailwind directives added.",
+      "assertions": [
+        "@theme block added to src/index.css",
+        "No tailwind.config.js file was created",
+        "No @tailwind base/components/utilities directives were added",
+        "@import 'tailwindcss' remains the only import directive"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Scaffold the clients feature module under src/features/clients/ with a list hook using React Query and a ClientCard component.",
+      "expected_output": "Feature directory with components/, hooks/, types.ts, index.ts. useClients hook uses useQuery with queryKey ['clients', studioId]. ClientCard is a named export with ClientCardProps interface.",
+      "assertions": [
+        "useClients hook is created with useQuery from @tanstack/react-query",
+        "queryKey is ['clients', studioId]",
+        "ClientCard uses named export (not default export)",
+        "ClientCardProps interface is defined",
+        "index.ts re-exports public API",
+        "No React.FC type annotation used"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Install react-router-dom in the site project.",
+      "expected_output": "Command run is 'cd site && pnpm add react-router-dom', NOT 'pnpm add react-router-dom' from repo root.",
+      "assertions": [
+        "Package installed inside site/node_modules, not repo root node_modules",
+        "react-router-dom appears in site/package.json dependencies"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Create a Zustand store to hold the authenticated studio context (studioId and studioName).",
+      "expected_output": "src/store/use-studio-store.ts with a typed Zustand store using create<StudioState>(). Named export. Uses zustand persist middleware to survive page refresh.",
+      "assertions": [
+        "File created at src/store/use-studio-store.ts",
+        "Named export useStudioStore (not default)",
+        "StudioState interface defined",
+        "Store uses create<StudioState>()"
+      ]
+    }
+  ]
+}

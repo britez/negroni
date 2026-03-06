@@ -78,10 +78,10 @@ describe('TestimonialsSection', () => {
   })
 
   describe('styling', () => {
-    it('section has differentiated background', () => {
+    it('section has dark background', () => {
       render(<TestimonialsSection />)
       const section = document.getElementById('testimonials')
-      expect(section?.className).toContain('bg-zinc-900/30')
+      expect(section?.className).toContain('bg-zinc-950')
     })
   })
 })

@@ -6,7 +6,7 @@ export function TestimonialsSection() {
     <section
       id="testimonials"
       aria-labelledby="testimonials-headline"
-      className="bg-zinc-900/30 py-24 lg:py-32"
+      className="bg-zinc-950 py-24 lg:py-32"
     >
       <div className="mx-auto max-w-7xl px-6">
         {/* Cabecera */}

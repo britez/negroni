@@ -23,6 +23,10 @@ describe('LandingPage', () => {
       render(<LandingPage />)
       expect(document.getElementById('pricing')).toBeInTheDocument()
     })
+    it('renders the TestimonialsSection', () => {
+      render(<LandingPage />)
+      expect(document.getElementById('testimonials')).toBeInTheDocument()
+    })
   })
 
   describe('anchor placeholders', () => {

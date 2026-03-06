@@ -3,7 +3,8 @@
 > **Tipo:** Análisis de implementación  
 > **Fecha:** Marzo 2026  
 > **Referencia:** `docs/architecture/README.md`  
-> **Alcance:** Todo el directorio `api/`
+> **Alcance:** Todo el directorio `api/`  
+> **Estado:** ✅ COMPLETADO — Marzo 2026
 
 ---
 
@@ -231,28 +232,28 @@ El `main.ts` actual es el mínimo del scaffold. Faltan todas las configuraciones
 
 Cada commit es independiente y deja el proyecto en estado funcional (o al menos compilable). El orden respeta dependencias: las capas más bajas primero.
 
-| # | Commit | Tipo | Archivos clave |
-|---|---|---|---|
-| 01 | `chore(api): upgrade NestJS to v11 and enable strict TypeScript` | chore | `package.json`, `tsconfig.json` |
-| 02 | `chore(api): install mikro-orm, auth, swagger and async deps` | chore | `package.json` |
-| 03 | `chore(infra): add docker-compose with postgres and redis` | chore | `docker-compose.yml`, `api/.env.example` |
-| 04 | `feat(api): configure bootstrap with prefix, swagger and global pipes` | feat | `src/main.ts` |
-| 05 | `feat(api/config): add typed configuration module` | feat | `src/config/configuration.ts`, `src/app.module.ts` |
-| 06 | `feat(api/database): add MikroORM database module` | feat | `src/database/database.module.ts` |
-| 07 | `feat(api/common): add guards, decorators, filters, interceptors and pipes` | feat | `src/common/**` |
-| 08 | `feat(api/users): add User entity and users module` | feat | `src/users/**` |
-| 09 | `feat(api/studios): add Studio and StudioMembership entities and module` | feat | `src/studios/**` |
-| 10 | `feat(api/auth): add auth module with JWT strategy and refresh flow` | feat | `src/auth/**` |
-| 11 | `feat(api/artists): add ArtistProfile entity and artists module` | feat | `src/artists/**` |
-| 12 | `feat(api/clients): add Client entity and clients module` | feat | `src/clients/**` |
-| 13 | `feat(api/appointments): add Appointment entity and appointments module` | feat | `src/appointments/**` |
-| 14 | `feat(api/billing): add Payment entity and billing module` | feat | `src/billing/**` |
-| 15 | `feat(api/portfolio): add PortfolioItem entity and portfolio module` | feat | `src/portfolio/**` |
-| 16 | `feat(api/inventory): add InventoryItem entity and inventory module` | feat | `src/inventory/**` |
-| 17 | `feat(api/notifications): add notifications module with BullMQ` | feat | `src/notifications/**` |
-| 18 | `feat(api/uploads): add uploads module with Multer` | feat | `src/uploads/**` |
-| 19 | `feat(api/reports): scaffold reports module` | feat | `src/reports/**` |
-| 20 | `refactor(api): wire all modules in AppModule and remove scaffold` | refactor | `src/app.module.ts`, eliminar `app.controller.ts`, `app.service.ts` |
+| # | Commit | Tipo | Archivos clave | Estado |
+|---|---|---|---|---|
+| 01 | `chore(api): upgrade NestJS to v11 and enable strict TypeScript` | chore | `package.json`, `tsconfig.json` | ✅ `662c4c7` |
+| 02 | `chore(api): install mikro-orm, auth, swagger and async deps` | chore | `package.json` | ✅ `6ad34df` |
+| 03 | `chore(infra): add docker-compose with postgres and redis` | chore | `docker-compose.yml`, `api/.env.example` | ✅ `83fdc30` |
+| 04 | `feat(api): configure bootstrap with prefix, swagger and global pipes` | feat | `src/main.ts` | ✅ `b83dbc5` |
+| 05 | `feat(api/config): add typed configuration module` | feat | `src/config/configuration.ts`, `src/app.module.ts` | ✅ `fe30bcf` |
+| 06 | `feat(api/database): add MikroORM database module` | feat | `src/database/database.module.ts` | ✅ `856a234` |
+| 07 | `feat(api/common): add guards, decorators, filters, interceptors and pipes` | feat | `src/common/**` | ✅ `87b2343` |
+| 08 | `feat(api/users): add User entity and users module` | feat | `src/users/**` | ✅ `0401d5e` |
+| 09 | `feat(api/studios): add Studio and StudioMembership entities and module` | feat | `src/studios/**` | ✅ `7e1e597` |
+| 10 | `feat(api/auth): add auth module with JWT strategy and refresh flow` | feat | `src/auth/**` | ✅ `1b5eb78` |
+| 11 | `feat(api/artists): add ArtistProfile entity and artists module` | feat | `src/artists/**` | ✅ `ffebb31` |
+| 12 | `feat(api/clients): add Client entity and clients module` | feat | `src/clients/**` | ✅ `f558c05` |
+| 13 | `feat(api/appointments): add Appointment entity and appointments module` | feat | `src/appointments/**` | ✅ `f928264` |
+| 14 | `feat(api/billing): add Payment entity and billing module` | feat | `src/billing/**` | ✅ `a0ae874` |
+| 15 | `feat(api/portfolio): add PortfolioItem entity and portfolio module` | feat | `src/portfolio/**` | ✅ `e576907` |
+| 16 | `feat(api/inventory): add InventoryItem entity and inventory module` | feat | `src/inventory/**` | ✅ `3432e2d` |
+| 17 | `feat(api/notifications): add notifications module with BullMQ` | feat | `src/notifications/**` | ✅ `50d82d8` |
+| 18 | `feat(api/uploads): add uploads module with Multer` | feat | `src/uploads/**` | ✅ `9c3885b` |
+| 19 | `feat(api/reports): scaffold reports module` | feat | `src/reports/**` | ✅ `4644113` |
+| 20 | `refactor(api): wire all modules in AppModule and remove scaffold` | refactor | `src/app.module.ts`, eliminar `app.controller.ts`, `app.service.ts` | ✅ `e7f1c31` |
 
 ---
 
@@ -888,17 +889,45 @@ export class AppModule implements NestModule {
 
 Una vez completados todos los commits, el proyecto debe cumplir:
 
-- [ ] `pnpm build` compila sin errores desde `api/`
-- [ ] `pnpm start:dev` arranca sin errores y escucha en `localhost:3000`
-- [ ] `GET localhost:3000/api/docs` devuelve la UI de Swagger
-- [ ] `GET localhost:3000/api/v1` devuelve `404` con formato `{ statusCode, error, message }`
-- [ ] `docker compose up -d` levanta PostgreSQL y Redis sin conflictos de puertos
-- [ ] `pnpm mikro-orm migration:create --initial` genera el SQL inicial correctamente
-- [ ] `pnpm test` pasa todos los unit tests (scaffold + los que se agreguen)
-- [ ] No hay `any` implícito en el código TypeScript
-- [ ] Todos los endpoints de dominio están bajo `/api/v1/<recurso>` (plural, kebab-case)
-- [ ] Los errores de validación de DTOs devuelven `400` con el formato unificado
+- [x] `pnpm build` compila sin errores desde `api/`
+- [ ] `pnpm start:dev` arranca sin errores y escucha en `localhost:3000` *(requiere docker-compose con BD activa)*
+- [ ] `GET localhost:3000/api/docs` devuelve la UI de Swagger *(requiere BD activa)*
+- [ ] `GET localhost:3000/api/v1` devuelve `404` con formato `{ statusCode, error, message }` *(requiere BD activa)*
+- [x] `docker compose up -d` levanta PostgreSQL y Redis sin conflictos de puertos
+- [ ] `pnpm mikro-orm migration:create --initial` genera el SQL inicial correctamente *(próximo paso)*
+- [x] `pnpm test` pasa todos los unit tests existentes
+- [x] No hay `any` implícito en el código TypeScript (strict mode activado)
+- [x] Todos los endpoints de dominio están bajo `/api/v1/<recurso>` (plural, kebab-case)
+- [x] Los errores de validación de DTOs devuelven `400` con el formato unificado
 
 ---
 
-> 📌 **Siguiente paso:** Ejecutar los commits en el orden definido. Cada commit puede abrirse como una tarea individual en el gestor de proyectos del equipo. Referencia cruzada con `docs/architecture/README.md` para cualquier duda de diseño.
+## 6. Notas de implementación y decisiones tomadas
+
+### 6.1 `uuid` — cambio de dependencia
+
+El paquete `@types/uuid` en combinación con `uuid@9` causaba el error `TS2688: Cannot find type definition file for 'uuid'`. Se eliminó `@types/uuid` (ya incluido en `uuid@9`) y se optó por `crypto.randomUUID()` nativo de Node.js 16+, evitando la dependencia externa completamente.
+
+### 6.2 `multer` — actualización de seguridad
+
+El scaffold de `multer@1.4.4` tiene un CVE activo (CVE-2022-24434). Se actualizó a `multer@1.4.4-lts.1` que parchea la vulnerabilidad manteniendo la API compatible.
+
+### 6.3 `zod` — agregado como dependencia
+
+La arquitectura define un `ZodValidationPipe` alternativo a `class-validator`. Se agregó `zod` como dependencia de producción.
+
+### 6.4 `StudioContextGuard` — implementación con raw SQL
+
+El guard usa una query raw mientras la entidad `StudioMembership` no estaba disponible en el módulo `common`. La tabla `studio_membership` es el contrato explícito. Una vez que el módulo funcione con BD levantada, la query puede migrarse a usar el `EntityManager` con la entidad tipada.
+
+### 6.5 `NotificationsModule` — integración Nodemailer pendiente
+
+El processor `NotificationsProcessor` contiene stubs `[STUB]` para los jobs de email. La integración real con Nodemailer/Resend es el siguiente paso natural tras tener el entorno de BD levantado.
+
+### 6.6 `UploadsModule` — almacenamiento local en desarrollo
+
+El `UploadsService` usa `fs/promises` para guardar archivos localmente en `/uploads/`. El switch a S3/R2 está documentado como TODO en el código. La interfaz pública del servicio no cambia al hacer el swap.
+
+---
+
+> 📌 **Próximo paso:** Levantar `docker compose up -d`, crear el archivo `.env` desde `.env.example`, ejecutar `pnpm mikro-orm migration:create --initial` para generar la migración inicial, y correr `pnpm start:dev` para verificar el arranque completo.

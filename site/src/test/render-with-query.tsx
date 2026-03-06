@@ -11,11 +11,12 @@ function createTestQueryClient() {
   })
 }
 
-function QueryWrapper({ children }: { children: ReactNode }) {
-  const client = createTestQueryClient()
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>
-}
-
 export function renderWithQuery(ui: ReactElement, options?: Omit<RenderOptions, 'wrapper'>) {
-  return render(ui, { wrapper: QueryWrapper, ...options })
+  // Client is created once per renderWithQuery call, captured in the closure
+  // so the wrapper never creates a new client on re-render
+  const client = createTestQueryClient()
+  function Wrapper({ children }: { children: ReactNode }) {
+    return <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  }
+  return render(ui, { wrapper: Wrapper, ...options })
 }

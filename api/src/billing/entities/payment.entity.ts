@@ -1,7 +1,7 @@
 import { Entity, PrimaryKey, Property, ManyToOne, Enum } from '@mikro-orm/core';
 import { randomUUID } from 'crypto';
 import { ApiProperty } from '@nestjs/swagger';
-import { Appointment } from '../../appointments/entities/appointment.entity';
+import { AppointmentOrmEntity } from '../../appointments/infrastructure/persistence/entities/appointment-orm.entity';
 
 export type PaymentMethod = 'cash' | 'card' | 'transfer';
 
@@ -11,8 +11,8 @@ export class Payment {
   @PrimaryKey({ type: 'uuid' })
   id: string = randomUUID();
 
-  @ManyToOne(() => Appointment)
-  appointment!: Appointment;
+  @ManyToOne(() => AppointmentOrmEntity)
+  appointment!: AppointmentOrmEntity;
 
   @ApiProperty({ example: 5000 })
   @Property({ type: 'decimal' })

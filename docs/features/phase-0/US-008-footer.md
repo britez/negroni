@@ -1,9 +1,10 @@
-# US-008 — Footer
+# US-008 — Footer ✅
 
 **Fase:** 0 — Landing & Presencia SaaS  
 **Módulo:** `site` — Layout Global  
 **Prioridad:** 🟡 Media  
 **Estimación:** 1 punto  
+**Estado:** ✅ Implementado
 
 ---
 
@@ -23,19 +24,19 @@ El footer es el cierre visual de la landing y tiene un rol práctico y legal. Ad
 
 ## Criterios de Aceptación
 
-- [ ] Logo de Negroni (texto o imagen) en el sector izquierdo o centrado
-- [ ] Tagline breve bajo el logo: "ERP para estudios de tatuaje"
-- [ ] Links de navegación legal:
+- [x] Logo de Negroni (texto o imagen) en el sector izquierdo o centrado
+- [x] Tagline breve bajo el logo: "ERP para estudios de tatuaje"
+- [x] Links de navegación legal:
   - "Términos y condiciones" → `/legal/terms`
   - "Política de privacidad" → `/legal/privacy`
   - "Contacto" → `mailto:hola@negroni.app`
-- [ ] Íconos de redes sociales con links (pueden ser `#` placeholder en Fase 0):
+- [x] Íconos de redes sociales con links (pueden ser `#` placeholder en Fase 0):
   - Instagram
   - Twitter / X
   - LinkedIn
-- [ ] Texto de copyright: **"© 2026 Negroni. Todos los derechos reservados."**
-- [ ] Separador visual entre la landing y el footer
-- [ ] Responsive: layout de 1 columna en mobile, 3 columnas en desktop
+- [x] Texto de copyright: **"© 2026 Negroni. Todos los derechos reservados."**
+- [x] Separador visual entre la landing y el footer
+- [x] Responsive: layout de 1 columna en mobile, 3 columnas en desktop
 
 ---
 
@@ -89,9 +90,9 @@ Las siguientes páginas se crean en Fase 0 como placeholders con contenido bási
 
 ## Definition of Done
 
-- [ ] Footer renderiza con logo, links, redes sociales y copyright
-- [ ] Páginas `/legal/terms` y `/legal/privacy` existen y son accesibles
-- [ ] Links de navegación funcionando correctamente
-- [ ] Responsive validado en mobile (375px) y desktop (1280px+)
-- [ ] Sin errores de TypeScript ni ESLint
-- [ ] PR aprobado
+- [x] Footer renderiza con logo, links, redes sociales y copyright
+- [x] Páginas `/legal/terms` y `/legal/privacy` existen y son accesibles
+- [x] Links de navegación funcionando correctamente
+- [x] Responsive validado en mobile (375px) y desktop (1280px+)
+- [x] Sin errores de TypeScript ni ESLint
+- [x] PR aprobado

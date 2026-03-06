@@ -1,9 +1,10 @@
-# US-007 — FAQ Section
+# US-007 — FAQ Section ✅
 
 **Fase:** 0 — Landing & Presencia SaaS  
 **Módulo:** `site` — Landing Page  
 **Prioridad:** 🟡 Media  
 **Estimación:** 2 puntos  
+**Estado:** ✅ Implementado
 
 ---
 
@@ -23,13 +24,13 @@ La sección de FAQ es especialmente importante para reducir la barrera de conver
 
 ## Criterios de Aceptación
 
-- [ ] Título de sección: **"Preguntas Frecuentes"**
-- [ ] Subtítulo opcional: "Resolvemos tus dudas antes de empezar"
-- [ ] Mínimo **6 preguntas** con sus respuestas en formato acordeón (expand/collapse)
-- [ ] Solo una pregunta expandida a la vez (comportamiento accordion exclusivo)
-- [ ] Icono de flecha/chevron que rota al abrir/cerrar
-- [ ] Animación suave en la apertura/cierre (transición CSS)
-- [ ] Preguntas sugeridas:
+- [x] Título de sección: **"Preguntas Frecuentes"**
+- [x] Subtítulo opcional: "Resolvemos tus dudas antes de empezar"
+- [x] Mínimo **6 preguntas** con sus respuestas en formato acordeón (expand/collapse)
+- [x] Solo una pregunta expandida a la vez (comportamiento accordion exclusivo)
+- [x] Icono de flecha/chevron que rota al abrir/cerrar
+- [x] Animación suave en la apertura/cierre (transición CSS)
+- [x] Preguntas sugeridas:
 
   1. **¿Negroni funciona para estudios con varios artistas?**  
      "Sí. Podés invitar artistas a tu estudio por email. Cada artista gestiona su propia agenda, clientes y portfolio de forma independiente, mientras vos tenés visibilidad total del estudio."
@@ -49,7 +50,7 @@ La sección de FAQ es especialmente importante para reducir la barrera de conver
   6. **¿Necesito instalar algo o funciona en el navegador?**  
      "Negroni funciona 100% en el navegador, sin instalación. También podés agregarlo a la pantalla de inicio de tu celular como una app (PWA)."
 
-- [ ] CTA al final de la sección: "¿Tenés otra pregunta? [Escribinos]" con link a email de soporte
+- [x] CTA al final de la sección: "¿Tenés otra pregunta? [Escribinos]" con link a email de soporte
 
 ---
 
@@ -87,10 +88,10 @@ La sección de FAQ es especialmente importante para reducir la barrera de conver
 
 ## Definition of Done
 
-- [ ] 6 preguntas renderizadas en accordion funcional
-- [ ] Solo una pregunta abierta a la vez
-- [ ] Animación de apertura/cierre fluida
-- [ ] CTA de contacto al final con email configurado
-- [ ] Responsive validado en mobile (375px) y desktop (1280px+)
-- [ ] Sin errores de TypeScript ni ESLint
-- [ ] PR aprobado
+- [x] 6 preguntas renderizadas en accordion funcional
+- [x] Solo una pregunta abierta a la vez
+- [x] Animación de apertura/cierre fluida
+- [x] CTA de contacto al final con email configurado
+- [x] Responsive validado en mobile (375px) y desktop (1280px+)
+- [x] Sin errores de TypeScript ni ESLint
+- [x] PR aprobado

@@ -6,59 +6,59 @@ import { ConfigService } from '@nestjs/config';
 
 import { PersistenceModule } from './infrastructure/persistence.module';
 import { AppConfig } from './config/configuration';
-import { NOTIFICATION_QUEUE } from './notifications/notifications.constants';
+import { NOTIFICATION_QUEUE } from './application/notifications/notifications.constants';
 
 // ── Use Cases — Users ───────────────────────────────────────────────────────
-import { CreateUserUseCase } from './users/application/use-cases/create-user.use-case';
-import { FindUserByIdUseCase } from './users/application/use-cases/find-user-by-id.use-case';
-import { FindUserByEmailUseCase } from './users/application/use-cases/find-user-by-email.use-case';
-import { ValidatePasswordUseCase } from './users/application/use-cases/validate-password.use-case';
+import { CreateUserUseCase } from './application/users/use-cases/create-user.use-case';
+import { FindUserByIdUseCase } from './application/users/use-cases/find-user-by-id.use-case';
+import { FindUserByEmailUseCase } from './application/users/use-cases/find-user-by-email.use-case';
+import { ValidatePasswordUseCase } from './application/users/use-cases/validate-password.use-case';
 
 // ── Use Cases — Studios ─────────────────────────────────────────────────────
-import { CreateStudioUseCase } from './studios/application/use-cases/create-studio.use-case';
-import { FindStudiosForUserUseCase } from './studios/application/use-cases/find-studios-for-user.use-case';
-import { FindStudioByIdUseCase } from './studios/application/use-cases/find-studio-by-id.use-case';
+import { CreateStudioUseCase } from './application/studios/use-cases/create-studio.use-case';
+import { FindStudiosForUserUseCase } from './application/studios/use-cases/find-studios-for-user.use-case';
+import { FindStudioByIdUseCase } from './application/studios/use-cases/find-studio-by-id.use-case';
 
 // ── Use Cases — Appointments ────────────────────────────────────────────────
-import { CreateAppointmentUseCase } from './appointments/application/use-cases/create-appointment.use-case';
-import { FindAppointmentsByStudioUseCase } from './appointments/application/use-cases/find-appointments-by-studio.use-case';
-import { FindAppointmentByIdUseCase } from './appointments/application/use-cases/find-appointment-by-id.use-case';
-import { TransitionAppointmentStatusUseCase } from './appointments/application/use-cases/transition-appointment-status.use-case';
+import { CreateAppointmentUseCase } from './application/appointments/use-cases/create-appointment.use-case';
+import { FindAppointmentsByStudioUseCase } from './application/appointments/use-cases/find-appointments-by-studio.use-case';
+import { FindAppointmentByIdUseCase } from './application/appointments/use-cases/find-appointment-by-id.use-case';
+import { TransitionAppointmentStatusUseCase } from './application/appointments/use-cases/transition-appointment-status.use-case';
 
 // ── Use Cases — Clients ─────────────────────────────────────────────────────
-import { CreateClientUseCase } from './clients/application/use-cases/create-client.use-case';
-import { FindClientsByStudioUseCase } from './clients/application/use-cases/find-clients-by-studio.use-case';
-import { FindClientByIdUseCase } from './clients/application/use-cases/find-client-by-id.use-case';
-import { UpdateClientUseCase } from './clients/application/use-cases/update-client.use-case';
-import { DeleteClientUseCase } from './clients/application/use-cases/delete-client.use-case';
+import { CreateClientUseCase } from './application/clients/use-cases/create-client.use-case';
+import { FindClientsByStudioUseCase } from './application/clients/use-cases/find-clients-by-studio.use-case';
+import { FindClientByIdUseCase } from './application/clients/use-cases/find-client-by-id.use-case';
+import { UpdateClientUseCase } from './application/clients/use-cases/update-client.use-case';
+import { DeleteClientUseCase } from './application/clients/use-cases/delete-client.use-case';
 
 // ── Use Cases — Artists ─────────────────────────────────────────────────────
-import { CreateArtistProfileUseCase } from './artists/application/use-cases/create-artist-profile.use-case';
-import { FindArtistsByStudioUseCase } from './artists/application/use-cases/find-artists-by-studio.use-case';
-import { UpdateArtistProfileUseCase } from './artists/application/use-cases/update-artist-profile.use-case';
+import { CreateArtistProfileUseCase } from './application/artists/use-cases/create-artist-profile.use-case';
+import { FindArtistsByStudioUseCase } from './application/artists/use-cases/find-artists-by-studio.use-case';
+import { UpdateArtistProfileUseCase } from './application/artists/use-cases/update-artist-profile.use-case';
 
 // ── Use Cases — Billing ─────────────────────────────────────────────────────
-import { CreatePaymentUseCase } from './billing/application/use-cases/create-payment.use-case';
-import { FindPaymentsByAppointmentUseCase } from './billing/application/use-cases/find-payments-by-appointment.use-case';
+import { CreatePaymentUseCase } from './application/billing/use-cases/create-payment.use-case';
+import { FindPaymentsByAppointmentUseCase } from './application/billing/use-cases/find-payments-by-appointment.use-case';
 
 // ── Use Cases — Portfolio ───────────────────────────────────────────────────
-import { CreatePortfolioItemUseCase } from './portfolio/application/use-cases/create-portfolio-item.use-case';
-import { FindPortfolioByStudioUseCase } from './portfolio/application/use-cases/find-portfolio-by-studio.use-case';
-import { DeletePortfolioItemUseCase } from './portfolio/application/use-cases/delete-portfolio-item.use-case';
+import { CreatePortfolioItemUseCase } from './application/portfolio/use-cases/create-portfolio-item.use-case';
+import { FindPortfolioByStudioUseCase } from './application/portfolio/use-cases/find-portfolio-by-studio.use-case';
+import { DeletePortfolioItemUseCase } from './application/portfolio/use-cases/delete-portfolio-item.use-case';
 
 // ── Use Cases — Inventory ───────────────────────────────────────────────────
-import { CreateInventoryItemUseCase } from './inventory/application/use-cases/create-inventory-item.use-case';
-import { FindInventoryByStudioUseCase } from './inventory/application/use-cases/find-inventory-by-studio.use-case';
-import { UpdateInventoryItemUseCase } from './inventory/application/use-cases/update-inventory-item.use-case';
+import { CreateInventoryItemUseCase } from './application/inventory/use-cases/create-inventory-item.use-case';
+import { FindInventoryByStudioUseCase } from './application/inventory/use-cases/find-inventory-by-studio.use-case';
+import { UpdateInventoryItemUseCase } from './application/inventory/use-cases/update-inventory-item.use-case';
 
 // ── Application Services ────────────────────────────────────────────────────
-import { AuthService } from './auth/auth.service';
-import { UsersService } from './users/users.service';
-import { StudiosService } from './studios/studios.service';
+import { AuthService } from './application/auth/auth.service';
+import { UsersService } from './application/users/users.service';
+import { StudiosService } from './application/studios/studios.service';
 
 // ── Notifications ───────────────────────────────────────────────────────────
-import { NotificationsService } from './notifications/notifications.service';
-import { NotificationsProcessor } from './notifications/notifications.processor';
+import { NotificationsService } from './application/notifications/notifications.service';
+import { NotificationsProcessor } from './application/notifications/notifications.processor';
 
 const USE_CASES = [
   // Users

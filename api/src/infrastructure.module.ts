@@ -3,23 +3,23 @@ import { MulterModule } from '@nestjs/platform-express';
 import { memoryStorage } from 'multer';
 
 import { ApplicationModule } from './application.module';
-import { JwtStrategy } from './auth/strategies/jwt.strategy';
+import { JwtStrategy } from './infrastructure/auth/strategies/jwt.strategy';
 import { StudioContextGuard } from './common/guards/studio-context.guard';
 
 // ── Controllers ─────────────────────────────────────────────────────────────
-import { AuthController } from './auth/auth.controller';
-import { UsersController } from './users/infrastructure/http/users.controller';
-import { StudiosController } from './studios/infrastructure/http/studios.controller';
-import { ArtistsController } from './artists/infrastructure/http/artists.controller';
-import { ClientsController } from './clients/infrastructure/http/clients.controller';
-import { AppointmentsController } from './appointments/infrastructure/http/appointments.controller';
-import { BillingController } from './billing/infrastructure/http/billing.controller';
-import { PortfolioController } from './portfolio/infrastructure/http/portfolio.controller';
-import { InventoryController } from './inventory/infrastructure/http/inventory.controller';
-import { UploadsController } from './uploads/uploads.controller';
+import { AuthController } from './infrastructure/auth/auth.controller';
+import { UsersController } from './infrastructure/users/http/users.controller';
+import { StudiosController } from './infrastructure/studios/http/studios.controller';
+import { ArtistsController } from './infrastructure/artists/http/artists.controller';
+import { ClientsController } from './infrastructure/clients/http/clients.controller';
+import { AppointmentsController } from './infrastructure/appointments/http/appointments.controller';
+import { BillingController } from './infrastructure/billing/http/billing.controller';
+import { PortfolioController } from './infrastructure/portfolio/http/portfolio.controller';
+import { InventoryController } from './infrastructure/inventory/http/inventory.controller';
+import { UploadsController } from './infrastructure/uploads/uploads.controller';
 
 // ── Services (infrastructure-only) ──────────────────────────────────────────
-import { UploadsService } from './uploads/uploads.service';
+import { UploadsService } from './infrastructure/uploads/uploads.service';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 

@@ -1,9 +1,10 @@
-# US-006 — Auth Pages: Login & Sign Up
+# US-006 — Auth Pages: Login & Sign Up ✅
 
 **Fase:** 0 — Landing & Presencia SaaS  
 **Módulo:** `site` — Autenticación  
 **Prioridad:** 🔴 Crítica  
 **Estimación:** 5 puntos  
+**Estado:** ✅ Implementado (Fase 0 — stubs, sin backend)
 
 ---
 
@@ -31,38 +32,38 @@ El flujo de Artistas (invitación por email) pertenece a Fase 1 y NO está en sc
 
 ### Página de Login (`/login`)
 
-- [ ] Título: "Bienvenido de vuelta"
-- [ ] Subtítulo: "Ingresá a tu panel de Negroni"
-- [ ] Campos:
+- [x] Título: "Bienvenido de vuelta"
+- [x] Subtítulo: "Ingresá a tu panel de Negroni"
+- [x] Campos:
   - **Email** (obligatorio)
   - **Contraseña** (obligatorio, con toggle show/hide)
-- [ ] Link: "¿Olvidaste tu contraseña?" → placeholder, puede mostrar "Próximamente" en Fase 0
-- [ ] Link al pie: "¿No tenés cuenta? **Registrá tu estudio**" → `/register`
-- [ ] Botón: **"Iniciar sesión"**
-- [ ] En Fase 0: al hacer submit muestra un toast/mensaje "Próximamente disponible. ¡Registrate para el early access!"
-- [ ] Logo de Negroni visible en la parte superior de la card
+- [x] Link: "¿Olvidaste tu contraseña?" → placeholder, puede mostrar "Próximamente" en Fase 0
+- [x] Link al pie: "¿No tenés cuenta? **Registrá tu estudio**" → `/register`
+- [x] Botón: **"Iniciar sesión"**
+- [x] En Fase 0: al hacer submit muestra un toast/mensaje "Próximamente disponible. ¡Registrate para el early access!"
+- [x] Logo de Negroni visible en la parte superior de la card
 
 ### Página de Sign Up (`/register`)
 
-- [ ] Título: "Creá tu estudio en Negroni"
-- [ ] Subtítulo: "Empezá a gestionar tu estudio de tatuaje hoy"
-- [ ] Campos:
+- [x] Título: "Creá tu estudio en Negroni"
+- [x] Subtítulo: "Empezá a gestionar tu estudio de tatuaje hoy"
+- [x] Campos:
   - **Nombre completo** (obligatorio)
   - **Email** (obligatorio)
   - **Contraseña** (obligatorio, con toggle show/hide, indicador de fortaleza)
   - **Nombre del estudio** (obligatorio)
-- [ ] Checkbox: "Acepto los [Términos y condiciones] y la [Política de privacidad]" (obligatorio)
-- [ ] Botón: **"Crear cuenta gratuita"**
-- [ ] Link al pie: "¿Ya tenés cuenta? **Iniciar sesión**" → `/login`
-- [ ] En Fase 0: al hacer submit redirige a una página de confirmación o muestra mensaje "¡Gracias! Te contactaremos pronto."
+- [x] Checkbox: "Acepto los [Términos y condiciones] y la [Política de privacidad]" (obligatorio)
+- [x] Botón: **"Crear mi estudio"**
+- [x] Link al pie: "¿Ya tenés cuenta? **Iniciar sesión**" → `/login`
+- [x] En Fase 0: al hacer submit muestra mensaje "¡Gracias! Te contactaremos pronto."
 
 ### General (ambas páginas)
 
-- [ ] Layout centrado, card de formulario sobre fondo oscuro
-- [ ] Logo de Negroni en la parte superior
-- [ ] Validación en tiempo real con mensajes de error bajo cada campo
-- [ ] Estado de carga en el botón de submit
-- [ ] Responsive: optimizado para mobile y desktop
+- [x] Layout centrado, card de formulario sobre fondo oscuro (`bg-zinc-950`)
+- [x] Logo de Negroni en la parte superior
+- [x] Validación en tiempo real con mensajes de error bajo cada campo
+- [x] Estado de carga en el botón de submit
+- [x] Responsive: optimizado para mobile y desktop
 
 ---
 
@@ -93,11 +94,23 @@ const registerSchema = z.object({
 ## Notas Técnicas
 
 - Páginas: `site/src/pages/login-page.tsx` y `site/src/pages/register-page.tsx`
-- Formularios: `site/src/features/auth/login-form.tsx` y `site/src/features/auth/register-form.tsx`
-- Usar **React Hook Form** + **Zod** para validaciones
-- Las rutas se registran en el router principal (`App.tsx`)
+- Formularios: `site/src/features/auth/components/login-form.tsx` y `site/src/features/auth/components/register-form.tsx`
+- Schemas Zod: `site/src/features/auth/schemas.ts` (`loginSchema`, `registerSchema`)
+- Hook de dominio unificado: `site/src/features/auth/hooks/use-auth.ts` → `useAuth()` expone `{ login, register }` (stubs Fase 0)
+- Componentes reutilizables: `PasswordInput` (show/hide toggle) y `PasswordStrength` (3 niveles: Débil / Media / Fuerte)
+- Las rutas están registradas en `App.tsx` con `createBrowserRouter` de react-router-dom v7
+- Tests usan `renderWithProviders` (MemoryRouter + QueryClientProvider)
+- **Zod v4 API**: `z.email()` directo (no `z.string().email()`)
 - En Fase 1: conectar a `POST /api/v1/auth/login` y `POST /api/v1/auth/register`
 - Token JWT se guardará en Zustand store: `site/src/store/auth.store.ts`
+
+## Implementación — Commits
+
+```
+feat(site): add LoginForm with RHF, Zod, useAuth (US-006)
+feat(site): add RegisterForm with RHF, Zod, PasswordStrength (US-006)
+feat(site): add LoginPage and RegisterPage routes (US-006)
+```
 
 ---
 

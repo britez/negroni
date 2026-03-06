@@ -46,9 +46,10 @@ export class MikroOrmStudioMembershipRepository implements IStudioMembershipRepo
     const memberships = await this.em.find(
       StudioMembershipOrmEntity,
       { userId, status: 'active' },
-      { populate: ['studio'] },
     );
-    return memberships.map((m) => StudioMapper.toDomain(m.studio));
+    const studioIds = memberships.map((m) => m.studioId);
+    const studios = await this.em.find(StudioOrmEntity, { id: { $in: studioIds } });
+    return studios.map(StudioMapper.toDomain);
   }
 
   async save(membership: StudioMembership): Promise<StudioMembership> {

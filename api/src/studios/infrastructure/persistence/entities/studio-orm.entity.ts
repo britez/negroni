@@ -14,10 +14,7 @@ export class StudioOrmEntity {
   @Property({ unique: true })
   slug!: string;
 
-  @ManyToOne(() => UserOrmEntity)
-  founder!: UserOrmEntity;
-
-  @Property()
+  @ManyToOne(() => UserOrmEntity, { mapToPk: true, fieldName: 'founder_id' })
   founderId!: string;
 
   @Enum({ items: () => ['free', 'pro', 'studio', 'enterprise'] })

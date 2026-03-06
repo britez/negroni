@@ -10,16 +10,10 @@ export class StudioMembershipOrmEntity {
   @PrimaryKey({ type: 'uuid' })
   id!: string;
 
-  @ManyToOne(() => StudioOrmEntity)
-  studio!: StudioOrmEntity;
-
-  @Property()
+  @ManyToOne(() => StudioOrmEntity, { mapToPk: true, fieldName: 'studio_id' })
   studioId!: string;
 
-  @ManyToOne(() => UserOrmEntity)
-  user!: UserOrmEntity;
-
-  @Property()
+  @ManyToOne(() => UserOrmEntity, { mapToPk: true, fieldName: 'user_id' })
   userId!: string;
 
   @Enum({ items: () => StudioRole })
@@ -31,10 +25,7 @@ export class StudioMembershipOrmEntity {
   @Property({ nullable: true, type: 'decimal' })
   commissionPct?: number;
 
-  @ManyToOne(() => UserOrmEntity, { nullable: true })
-  invitedBy?: UserOrmEntity;
-
-  @Property({ nullable: true })
+  @ManyToOne(() => UserOrmEntity, { mapToPk: true, fieldName: 'invited_by_id', nullable: true })
   invitedById?: string;
 
   @Property()

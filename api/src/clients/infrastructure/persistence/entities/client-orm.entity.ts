@@ -6,10 +6,7 @@ export class ClientOrmEntity {
   @PrimaryKey({ type: 'uuid' })
   id!: string;
 
-  @ManyToOne(() => StudioOrmEntity)
-  studio!: StudioOrmEntity;
-
-  @Property()
+  @ManyToOne(() => StudioOrmEntity, { mapToPk: true, fieldName: 'studio_id' })
   studioId!: string;
 
   @Property()

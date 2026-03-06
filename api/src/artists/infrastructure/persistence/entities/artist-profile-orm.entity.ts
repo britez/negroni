@@ -7,16 +7,10 @@ export class ArtistProfileOrmEntity {
   @PrimaryKey({ type: 'uuid' })
   id!: string;
 
-  @OneToOne(() => UserOrmEntity)
-  user!: UserOrmEntity;
-
-  @Property()
+  @OneToOne(() => UserOrmEntity, { mapToPk: true, fieldName: 'user_id', owner: true })
   userId!: string;
 
-  @ManyToOne(() => StudioOrmEntity)
-  studio!: StudioOrmEntity;
-
-  @Property()
+  @ManyToOne(() => StudioOrmEntity, { mapToPk: true, fieldName: 'studio_id' })
   studioId!: string;
 
   @Property({ nullable: true, type: 'text' })

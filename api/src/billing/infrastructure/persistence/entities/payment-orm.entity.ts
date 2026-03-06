@@ -8,10 +8,7 @@ export class PaymentOrmEntity {
   @PrimaryKey({ type: 'uuid' })
   id!: string;
 
-  @ManyToOne(() => AppointmentOrmEntity)
-  appointment!: AppointmentOrmEntity;
-
-  @Property()
+  @ManyToOne(() => AppointmentOrmEntity, { mapToPk: true, fieldName: 'appointment_id' })
   appointmentId!: string;
 
   @Property({ type: 'decimal' })

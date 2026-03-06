@@ -15,22 +15,13 @@ export class AppointmentOrmEntity {
   @PrimaryKey({ type: 'uuid' })
   id!: string;
 
-  @ManyToOne(() => StudioOrmEntity)
-  studio!: StudioOrmEntity;
-
-  @Property()
+  @ManyToOne(() => StudioOrmEntity, { mapToPk: true, fieldName: 'studio_id' })
   studioId!: string;
 
-  @ManyToOne(() => UserOrmEntity)
-  artist!: UserOrmEntity;
-
-  @Property()
+  @ManyToOne(() => UserOrmEntity, { mapToPk: true, fieldName: 'artist_id' })
   artistId!: string;
 
-  @ManyToOne(() => ClientOrmEntity)
-  client!: ClientOrmEntity;
-
-  @Property()
+  @ManyToOne(() => ClientOrmEntity, { mapToPk: true, fieldName: 'client_id' })
   clientId!: string;
 
   @Property()

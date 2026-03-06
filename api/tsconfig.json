@@ -19,7 +19,12 @@
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
     "paths": {
-      "@/*": ["src/*"]
+      "@/*":              ["src/*"],
+      "@domain/*":        ["src/domain/*"],
+      "@application/*":   ["src/application/*"],
+      "@infrastructure/*":["src/infrastructure/*"],
+      "@common/*":        ["src/common/*"],
+      "@config/*":        ["src/config/*"]
     }
   }
 }

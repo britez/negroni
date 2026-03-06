@@ -42,58 +42,49 @@ export class RegisterFounderUseCase
   ) {}
 
   async execute(input: RegisterFounderInput): Promise<AuthTokens> {
-    // 1. Check email uniqueness
-    const existing = await this.userRepository.findByEmail(input.email);
-    if (existing) throw new UserAlreadyExistsException(input.email);
-
-    // 2. Create user with hashed password
-    const now = new Date();
-    const hashed = await bcrypt.hash(input.password, 12);
-    const user = await this.userRepository.save(
-      new User(crypto.randomUUID(), input.email, hashed, input.fullName, now, now),
-    );
-
-    // 3. Create studio — auto-fallback on slug conflict (up to 5 attempts)
-    let slug = input.studioSlug;
-    let studio!: Studio;
-    for (let attempt = 1; attempt <= 5; attempt++) {
-      const slugTaken = await this.studioRepository.findBySlug(slug);
-      if (!slugTaken) {
-        studio = await this.studioRepository.save(
-          new Studio(
-            crypto.randomUUID(),
-            input.studioName,
-            slug,
-            user.id,
-            'free',
-            undefined,
-            undefined,
-            now,
-            now,
-          ),
-        );
-        break;
-      }
-      if (attempt === 5) throw new StudioSlugAlreadyExistsException(slug);
-      slug = `${input.studioSlug}-${attempt + 1}`;
-    }
-
-    // 4. Create founder membership
-    await this.membershipRepository.save(
-      new StudioMembership(
-        crypto.randomUUID(),
-        studio.id,
-        user.id,
-        StudioRole.FOUNDER,
-        'active',
-        undefined,
-        undefined,
-        now,
-        now,
-      ),
-    );
-
-    // 5. Issue tokens
+    await this.assertEmailAvailable(input.email);
+    const user = await this.createUser(input.email, input.password, input.fullName);
+    const studio = await this.createStudioWithFallback(input.studioName, input.studioSlug, user);
+    await this.createFounderMembership(studio.id, user.id);
     return issueAuthTokens(user, studio.id, StudioRole.FOUNDER, this.jwtService, this.config);
   }
-}
+
+  private async assertEmailAvailable(email: string): Promise<void> {
+    const existing = await this.userRepository.findByEmail(email);
+    if (existing) throw new UserAlreadyExistsException(email);
+  }
+
+  private async createUser(email: string, password: string, fullName: string): Promise<User> {
+    const now = new Date();
+    const hashed = await bcrypt.hash(password, 12);
+    return this.userRepository.save(
+      new User(crypto.randomUUID(), email, hashed, fullName, now, now),
+    );
+  }
+
+  private async createStudioWithFallback(
+    studioName: string,
+    studioSlug: string,
+    founder: User,
+  ): Promise<Studio> {
+    const now = new Date();
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      const slug = attempt === 1 ? studioSlug : `${studioSlug}-${attempt}`;
+      const slugTaken = await this.studioRepository.findBySlug(slug);
+      if (!slugTaken) {
+        return this.studioRepository.save(
+          new Studio(crypto.randomUUID(), studioName, slug, founder.id, 'free', undefined, undefined, now, now),
+        );
+      }
+      if (attempt === 5) throw new StudioSlugAlreadyExistsException(slug);
+    }
+    /* istanbul ignore next */
+    throw new StudioSlugAlreadyExistsException(studioSlug);
+  }
+
+  private async createFounderMembership(studioId: string, userId: string): Promise<void> {
+    const now = new Date();
+    await this.membershipRepository.save(
+      new StudioMembership(crypto.randomUUID(), studioId, userId, StudioRole.FOUNDER, 'active', undefined, undefined, now, now),
+    );
+  }}

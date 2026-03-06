@@ -106,5 +106,11 @@
       "^@common/(.*)$": "<rootDir>/common/$1",
       "^@config/(.*)$": "<rootDir>/config/$1"
     }
+  },
+  "pnpm": {
+    "overrides": {
+      "@nestjs/common": "^11.0.0",
+      "@nestjs/core": "^11.0.0"
+    }
   }
 }

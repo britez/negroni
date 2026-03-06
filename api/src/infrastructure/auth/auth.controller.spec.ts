@@ -72,7 +72,7 @@ describe('AuthController', () => {
       ],
     }).compile();
 
-    app = module.createNestApplication();
+    app = module.createNestApplication() as INestApplication;
     app.setGlobalPrefix('api/v1');
     app.useGlobalPipes(
       new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),

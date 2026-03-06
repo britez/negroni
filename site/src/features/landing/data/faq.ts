@@ -13,7 +13,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 'invite-artist',
-    question: '¿Qué pasa cuando invito a un artista?',
+    question: '¿Cómo invito artistas a mi estudio?',
     answer:
       'El artista recibe un email con un link de invitación. Al aceptarlo, crea su cuenta y queda asociado automáticamente a tu estudio. Vos configurás su porcentaje de comisión antes o después de la invitación.',
   },
@@ -25,9 +25,9 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 'data-security',
-    question: '¿Mis datos y los de mis clientes están seguros?',
+    question: '¿Qué tan seguros están mis datos y los de mis clientes?',
     answer:
-      'Absolutamente. Negroni usa arquitectura multi-tenant: los datos de cada estudio están completamente aislados. Toda la comunicación va por HTTPS y las contraseñas se almacenan con cifrado bcrypt.',
+      'Sí, completamente. Los datos de cada estudio están aislados entre sí — un artista de otro estudio nunca puede ver los tuyos. Toda la comunicación va por HTTPS y las contraseñas se guardan con cifrado bcrypt.',
   },
   {
     id: 'cancel-subscription',
@@ -37,7 +37,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 'no-install',
-    question: '¿Necesito instalar algo o funciona en el navegador?',
+    question: '¿Hay que instalar algo?',
     answer:
       'Negroni funciona 100% en el navegador, sin instalación. También podés agregarlo a la pantalla de inicio de tu celular como una app (PWA).',
   },

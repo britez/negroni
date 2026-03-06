@@ -10,12 +10,14 @@ export function EarlyAccessSection() {
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <h2
           id="early-access-headline"
-          className="text-3xl sm:text-4xl font-bold text-white mb-4"
+          className="text-3xl sm:text-4xl font-display font-bold uppercase text-white mb-4"
         >
-          Sé el primero en probar Negroni
+          Unite a los primeros estudios en Negroni
         </h2>
         <p className="text-zinc-400 text-lg mb-10">
-          Acceso anticipado y gratuito para los primeros 50 estudios. Sin tarjeta de crédito.
+          Los primeros 50 estudios entran gratis. Sin tarjeta. Sin compromiso.
+          <br />
+          Una vez que abramos, te avisamos antes que a nadie.
         </p>
         <EarlyAccessForm />
       </div>

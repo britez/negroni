@@ -20,15 +20,17 @@ export function HeroSection() {
           <div>
             <h1
               id="hero-headline"
-              className="text-4xl lg:text-6xl font-extrabold text-white leading-tight tracking-tight"
+              className="text-4xl lg:text-6xl font-display font-bold uppercase text-white leading-tight tracking-wide"
             >
-              Gestiona tu estudio de tattoo{' '}
-              <span className="text-amber-400">desde un solo lugar</span>
+              Tu estudio de tattoo,{' '}
+              <br className="hidden sm:block" />
+              <span className="text-amber-400 italic">finalmente bajo control</span>
             </h1>
 
             <p className="mt-6 text-lg lg:text-xl text-zinc-400 max-w-lg leading-relaxed">
-              Agenda, clientes, pagos y portfolio — todo en una sola plataforma
-              diseñada para estudios de tatuaje.
+              Agenda, clientes, pagos y portfolio en un solo lugar.
+              <br />
+              Sin planillas, sin WhatsApp, sin caos.
             </p>
 
             <div className="mt-10 flex flex-col sm:flex-row gap-4">
@@ -39,7 +41,7 @@ export function HeroSection() {
                   document.getElementById('early-access')?.scrollIntoView({ behavior: 'smooth' })
                 }}
               >
-                Comenzar gratis
+                Quiero acceso anticipado
               </Button>
               <Button
                 variant="secondary"

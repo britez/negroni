@@ -3,6 +3,7 @@ export interface PricingCardProps {
   name: string
   price: string
   priceNote?: string
+  tagline?: string
   artists: string
   storage: string
   features: string[]
@@ -15,6 +16,7 @@ export function PricingCard({
   name,
   price,
   priceNote,
+  tagline,
   artists,
   storage,
   features,
@@ -40,9 +42,12 @@ export function PricingCard({
 
       {/* Cabecera: nombre + precio */}
       <div>
-        <h3 className="text-lg font-bold text-white">{name}</h3>
+        <h3 className="text-lg font-display font-bold uppercase text-white">{name}</h3>
+        {tagline && (
+          <p className="mt-1 text-xs text-zinc-500">{tagline}</p>
+        )}
         <div className="mt-3 flex items-end gap-1">
-          <span className="text-4xl font-extrabold text-white">{price}</span>
+          <span className="text-4xl font-display font-bold text-white">{price}</span>
           {priceNote && (
             <span className="text-sm text-zinc-400 mb-1">{priceNote}</span>
           )}

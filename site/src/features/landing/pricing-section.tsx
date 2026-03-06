@@ -13,12 +13,12 @@ export function PricingSection() {
         <div className="text-center mb-16">
           <h2
             id="pricing-headline"
-            className="text-3xl lg:text-4xl font-extrabold text-white"
+            className="text-3xl lg:text-4xl font-display font-bold uppercase text-white"
           >
-            Planes para cada estudio
+            Elegí el plan de tu estudio
           </h2>
           <p className="mt-4 text-lg text-zinc-400">
-            Empezá gratis. Escalá cuando lo necesites.
+            Empezá gratis, sin tarjeta. Crecé a tu ritmo.
           </p>
         </div>
 
@@ -31,7 +31,7 @@ export function PricingSection() {
 
         {/* Nota legal */}
         <p className="mt-10 text-center text-sm text-zinc-500">
-          Precios en pesos argentinos. Sin tarjeta de crédito para el plan Free.
+          Precios en pesos argentinos (ARS). Podés cambiar de plan cuando quieras.
         </p>
       </div>
     </section>

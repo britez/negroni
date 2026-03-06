@@ -13,10 +13,11 @@ export function TestimonialsSection() {
         <div className="text-center mb-16">
           <h2
             id="testimonials-headline"
-            className="text-3xl lg:text-4xl font-extrabold text-white"
+            className="text-3xl lg:text-4xl font-display font-bold uppercase text-white"
           >
-            Lo que dicen los estudios que ya usan Negroni
+            Estudios que ya trabajan con Negroni
           </h2>
+          <p className="mt-4 text-lg text-zinc-400">El desorden también tiene solución.</p>
         </div>
 
         {/* Grid de testimonios */}

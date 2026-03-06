@@ -20,12 +20,12 @@ export function FaqSection() {
         <div className="text-center mb-12">
           <h2
             id="faq-headline"
-            className="text-3xl lg:text-4xl font-extrabold text-white"
+            className="text-3xl lg:text-4xl font-display font-bold uppercase text-white"
           >
-            Preguntas Frecuentes
+            Preguntas frecuentes
           </h2>
           <p className="mt-4 text-lg text-zinc-400">
-            Resolvemos tus dudas antes de empezar
+            Todo lo que querés saber antes de arrancar
           </p>
         </div>
 
@@ -45,12 +45,12 @@ export function FaqSection() {
 
         {/* CTA */}
         <p className="mt-12 text-center text-zinc-400">
-          ¿Tenés otra pregunta?{' '}
+          ¿No encontrás lo que buscás?{' '}
           <a
             href="mailto:hola@negroni.app"
             className="text-amber-500 hover:text-amber-400 font-medium transition-colors"
           >
-            Escribinos
+            Escribinos a hola@negroni.app
           </a>
         </p>
       </div>

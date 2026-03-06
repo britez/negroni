@@ -34,12 +34,12 @@ export function EarlyAccessForm() {
     return (
       <div role="status" aria-live="polite" className="text-center space-y-4">
         <p className="text-xl font-semibold text-white">
-          ¡Genial! Te avisamos cuando abramos.
+          ¡Listo! Sos parte de la lista.
         </p>
         <p className="text-zinc-400">
-          Seguinos en Instagram para novedades.{' '}
+          Seguinos en Instagram para saber cuándo abrimos. Somos{' '}
           <a
-            href="https://instagram.com/negroni.app"
+            href="https://instagram.com/negroniapp"
             target="_blank"
             rel="noopener noreferrer"
             className="text-amber-500 hover:text-amber-400 font-medium"
@@ -93,7 +93,10 @@ export function EarlyAccessForm() {
 
       {isError && (
         <p role="alert" className="text-sm text-red-400 text-center">
-          Algo salió mal, intentá de nuevo.
+          Algo salió mal. Intentá de nuevo o escribinos a{' '}
+          <a href="mailto:hola@negroni.app" className="underline">
+            hola@negroni.app
+          </a>
         </p>
       )}
 
@@ -124,10 +127,10 @@ export function EarlyAccessForm() {
                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
               />
             </svg>
-            <span>Enviando...</span>
+            <span>Anotando tu estudio...</span>
           </>
         ) : (
-          'Quiero acceso anticipado'
+          'Quiero mi lugar'
         )}
       </button>
     </form>

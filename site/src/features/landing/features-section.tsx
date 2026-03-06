@@ -13,12 +13,12 @@ export function FeaturesSection() {
         <div className="text-center mb-16">
           <h2
             id="features-headline"
-            className="text-3xl lg:text-4xl font-extrabold text-white"
+            className="text-3xl lg:text-4xl font-display font-bold uppercase text-white"
           >
-            Todo lo que tu estudio necesita
+            Todo lo que un estudio de tattoo necesita
           </h2>
           <p className="mt-4 text-lg text-zinc-400">
-            De la agenda al portfolio, en una sola plataforma
+            Desde la agenda hasta el portfolio. Sin apps extras, sin Excel.
           </p>
         </div>
 

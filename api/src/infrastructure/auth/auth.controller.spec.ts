@@ -220,9 +220,12 @@ describe('AuthController', () => {
       expect(body.message).toBe('Invalid credentials');
     });
 
-    it('401 — sin estudio activo asociado al usuario', async () => {
+    it('401 — sin estudio activo: devuelve code NO_ACTIVE_STUDIO en el body', async () => {
       (loginUseCase.execute as jest.Mock).mockRejectedValueOnce(
-        new UnauthorizedException('No active studio found for this user'),
+        new UnauthorizedException({
+          code: 'NO_ACTIVE_STUDIO',
+          message: 'No active studio found for this user',
+        }),
       );
 
       const { body } = await request(app.getHttpServer())
@@ -231,6 +234,7 @@ describe('AuthController', () => {
         .expect(401);
 
       expect(body.statusCode).toBe(401);
+      expect(body.code).toBe('NO_ACTIVE_STUDIO');
     });
 
     it('400 — body vacío: faltan email y password', async () => {

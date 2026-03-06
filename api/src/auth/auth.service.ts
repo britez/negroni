@@ -1,4 +1,5 @@
 import {
+  Inject,
   Injectable,
   UnauthorizedException,
   ConflictException,
@@ -6,8 +7,16 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
-import { UsersService } from '../users/users.service';
-import { StudiosService } from '../studios/studios.service';
+import { CreateUserUseCase } from '../users/application/use-cases/create-user.use-case';
+import { FindUserByEmailUseCase } from '../users/application/use-cases/find-user-by-email.use-case';
+import { FindUserByIdUseCase } from '../users/application/use-cases/find-user-by-id.use-case';
+import { ValidatePasswordUseCase } from '../users/application/use-cases/validate-password.use-case';
+import { CreateStudioUseCase } from '../studios/application/use-cases/create-studio.use-case';
+import { FindStudiosForUserUseCase } from '../studios/application/use-cases/find-studios-for-user.use-case';
+import {
+  IStudioMembershipRepository,
+  STUDIO_MEMBERSHIP_REPOSITORY,
+} from '../studios/domain/studio.repository.port';
 import { AppConfig } from '../config/configuration';
 import { StudioRole } from '../common/enums/studio-role.enum';
 import { JwtPayload } from '../common/decorators/current-user.decorator';
@@ -22,8 +31,14 @@ export interface AuthTokens {
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly usersService: UsersService,
-    private readonly studiosService: StudiosService,
+    private readonly createUserUseCase: CreateUserUseCase,
+    private readonly findUserByEmailUseCase: FindUserByEmailUseCase,
+    private readonly findUserByIdUseCase: FindUserByIdUseCase,
+    private readonly validatePasswordUseCase: ValidatePasswordUseCase,
+    private readonly createStudioUseCase: CreateStudioUseCase,
+    private readonly findStudiosForUserUseCase: FindStudiosForUserUseCase,
+    @Inject(STUDIO_MEMBERSHIP_REPOSITORY)
+    private readonly membershipRepository: IStudioMembershipRepository,
     private readonly jwtService: JwtService,
     private readonly config: ConfigService<AppConfig>,
   ) {}
@@ -35,37 +50,36 @@ export class AuthService {
     studioName: string,
     studioSlug: string,
   ): Promise<AuthTokens> {
-    const existingUser = await this.usersService.findByEmail(email);
+    const existingUser = await this.findUserByEmailUseCase.execute(email);
     if (existingUser) {
       throw new ConflictException('A user with this email already exists');
     }
 
-    const user = await this.usersService.create(email, password, fullName);
-    const studio = await this.studiosService.create(studioName, studioSlug, user);
+    const user = await this.createUserUseCase.execute({ email, password, fullName });
+    const studio = await this.createStudioUseCase.execute({ name: studioName, slug: studioSlug, founder: user });
 
     return this.generateTokens(user, studio.id, StudioRole.FOUNDER);
   }
 
   async login(email: string, password: string): Promise<AuthTokens> {
-    const user = await this.usersService.findByEmail(email);
+    const user = await this.findUserByEmailUseCase.execute(email);
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const isPasswordValid = await this.usersService.validatePassword(user, password);
+    const isPasswordValid = await this.validatePasswordUseCase.execute(user, password);
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    // Load first active studio for this user
-    const studios = await this.studiosService.findActiveStudiosForUser(user.id);
+    const studios = await this.findStudiosForUserUseCase.execute(user.id);
     if (studios.length === 0) {
       throw new UnauthorizedException('No active studio found for this user');
     }
 
     const studio = studios[0];
-    const membership = await this.studiosService.findMembership(user.id, studio.id);
-    const role = membership?.role ?? StudioRole.ARTIST;
+    const membership = await this.membershipRepository.findByUserAndStudio(user.id, studio.id);
+    const role = (membership?.role as StudioRole) ?? StudioRole.ARTIST;
 
     return this.generateTokens(user, studio.id, role);
   }
@@ -77,7 +91,7 @@ export class AuthService {
         secret: jwtConfig?.refreshSecret ?? '',
       });
 
-      const user = await this.usersService.findById(payload.sub);
+      const user = await this.findUserByIdUseCase.execute(payload.sub);
       return this.generateTokens(user, payload.studioId, payload.role);
     } catch {
       throw new UnauthorizedException('Invalid or expired refresh token');
@@ -107,7 +121,6 @@ export class AuthService {
       expiresIn: jwtConfig?.refreshExpiresIn ?? '7d',
     });
 
-    // Exclude password from the response
     const { password: _password, ...safeUser } = user;
 
     return {

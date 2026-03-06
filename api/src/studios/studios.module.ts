@@ -21,6 +21,6 @@ import { FindStudioByIdUseCase } from './application/use-cases/find-studio-by-id
     FindStudioByIdUseCase,
     StudiosService,
   ],
-  exports: [StudiosService, CreateStudioUseCase, FindStudiosForUserUseCase, FindStudioByIdUseCase],
+  exports: [StudiosService, CreateStudioUseCase, FindStudiosForUserUseCase, FindStudioByIdUseCase, STUDIO_MEMBERSHIP_REPOSITORY],
 })
 export class StudiosModule {}

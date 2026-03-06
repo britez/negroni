@@ -28,7 +28,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
  *
  * Owns all HTTP adapters (controllers), the Passport JWT strategy, and
  * infrastructure-only services (UploadsService). Imports ApplicationModule
- * to make every use case and AuthService available for controller injection.
+ * to make every use case available for controller injection.
  *
  * Dependency rule: imports ApplicationModule (never the other way around).
  * PersistenceModule is transitively available via ApplicationModule.

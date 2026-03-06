@@ -107,8 +107,8 @@ const USE_CASES = [
 /**
  * ApplicationModule — layer: application
  *
- * Owns all use cases across every bounded context, plus application services
- * (AuthService) and cross-cutting application concerns (notifications).
+ * Owns all use cases across every bounded context, plus cross-cutting
+ * application concerns (notifications).
  *
  * Dependency rule: imports PersistenceModule for repository port tokens.
  * Never imports InfrastructureModule.

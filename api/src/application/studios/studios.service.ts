@@ -11,7 +11,6 @@ import { CreateStudioUseCase } from '@/application/studios/use-cases/create-stud
 import { FindStudiosForUserUseCase } from '@/application/studios/use-cases/find-studios-for-user.use-case';
 import { FindStudioByIdUseCase } from '@/application/studios/use-cases/find-studio-by-id.use-case';
 
-// TODO(Commit 10): Remove this thin facade once AuthService injects use cases / ports directly.
 @Injectable()
 export class StudiosService {
   constructor(

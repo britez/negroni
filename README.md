@@ -176,6 +176,10 @@ Cada estudio en Negroni tiene un **Founder / Host** que lo crea y administra. El
 
 ## 🏗️ Arquitectura Técnica
 
+> 📐 **Documento completo de arquitectura**: [`docs/architecture/README.md`](docs/architecture/README.md)
+>
+> El documento de arquitectura cubre en detalle: diagrama de capas, decisiones de ORM, multi-tenancy, autenticación, estructura de módulos del backend, modelo de datos y ADRs (Architecture Decision Records).
+
 ### Stack Tecnológico
 
 ```

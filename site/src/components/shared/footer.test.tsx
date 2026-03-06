@@ -18,7 +18,7 @@ describe('Footer', () => {
 
     it('renders the tagline', () => {
       renderWithProviders(<Footer />)
-      expect(screen.getByText(/ERP para estudios de tatuaje/i)).toBeInTheDocument()
+      expect(screen.getByText(/La plataforma para estudios de tatuaje/i)).toBeInTheDocument()
     })
   })
 

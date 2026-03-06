@@ -23,7 +23,7 @@ describe('RegisterPage', () => {
   it('renders the subtitle', () => {
     renderWithProviders(<RegisterPage />, { route: '/register' })
 
-    expect(screen.getByText(/empezá a gestionar tu estudio/i)).toBeInTheDocument()
+    expect(screen.getByText(/es gratis para empezar/i)).toBeInTheDocument()
   })
 
   it('renders the register form', () => {
@@ -35,7 +35,7 @@ describe('RegisterPage', () => {
   it('renders the login link', () => {
     renderWithProviders(<RegisterPage />, { route: '/register' })
 
-    const loginLink = screen.getByRole('link', { name: /iniciar sesión/i })
+    const loginLink = screen.getByRole('link', { name: /entrá acá/i })
     expect(loginLink).toBeInTheDocument()
     expect(loginLink).toHaveAttribute('href', '/login')
   })

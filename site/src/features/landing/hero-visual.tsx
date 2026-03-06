@@ -31,14 +31,14 @@ export function HeroVisual() {
                 className="rounded-xl bg-zinc-800 p-3 border border-zinc-700/50"
               >
                 <p className="text-xs text-zinc-500">{label}</p>
-                <p className="text-xl font-bold text-amber-400 mt-1">{value}</p>
+                <p className="text-xl font-display font-bold uppercase text-amber-400 mt-1">{value}</p>
               </div>
             ))}
           </div>
 
           {/* Lista de citas del día */}
           <div className="space-y-2">
-            <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+            <p className="text-xs font-display font-bold text-zinc-500 uppercase tracking-wider">
               Próximas citas
             </p>
             {[

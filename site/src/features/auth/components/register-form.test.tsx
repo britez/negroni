@@ -152,7 +152,7 @@ describe('RegisterForm', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('status')).toBeInTheDocument()
-      expect(screen.getByText(/gracias/i)).toBeInTheDocument()
+      expect(screen.getByText(/ya estás en la lista/i)).toBeInTheDocument()
     })
   })
 })

@@ -25,7 +25,7 @@ describe('TestimonialsSection', () => {
     it('renders the section title as <h2>', () => {
       render(<TestimonialsSection />)
       const heading = screen.getByRole('heading', { level: 2 })
-      expect(heading).toHaveTextContent('Lo que dicen los estudios que ya usan Negroni')
+      expect(heading).toHaveTextContent('Estudios que ya trabajan con Negroni')
     })
 
     it('heading has id="testimonials-headline"', () => {

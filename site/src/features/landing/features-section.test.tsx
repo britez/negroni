@@ -25,7 +25,7 @@ describe('FeaturesSection', () => {
     it('renders the section title as <h2>', () => {
       render(<FeaturesSection />)
       const heading = screen.getByRole('heading', { level: 2 })
-      expect(heading).toHaveTextContent('Todo lo que tu estudio necesita')
+      expect(heading).toHaveTextContent('Todo lo que un estudio de tattoo necesita')
     })
 
     it('heading has id="features-headline"', () => {
@@ -36,7 +36,7 @@ describe('FeaturesSection', () => {
     it('renders the subtitle paragraph', () => {
       render(<FeaturesSection />)
       expect(
-        screen.getByText('De la agenda al portfolio, en una sola plataforma'),
+        screen.getByText('Desde la agenda hasta el portfolio. Sin apps extras, sin Excel.'),
       ).toBeInTheDocument()
     })
   })

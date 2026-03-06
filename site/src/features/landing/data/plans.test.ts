@@ -75,7 +75,7 @@ describe('PLANS data', () => {
   it('free plan CTA points to #early-access', () => {
     const free = PLANS.find((p) => p.id === 'free')!
     expect(free.ctaHref).toBe('#early-access')
-    expect(free.ctaLabel).toBe('Comenzar gratis')
+    expect(free.ctaLabel).toBe('Empezar gratis')
   })
 
   it('pro plan CTA includes plan query param', () => {

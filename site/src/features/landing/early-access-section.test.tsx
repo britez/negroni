@@ -23,16 +23,16 @@ describe('EarlyAccessSection', () => {
     expect(section?.className).toContain('bg-zinc-950')
   })
 
-  it('renders headline "Sé el primero en probar Negroni"', () => {
+  it('renders headline "Unite a los primeros estudios en Negroni"', () => {
     renderWithQuery(<EarlyAccessSection />)
     expect(
-      screen.getByRole('heading', { name: /sé el primero en probar negroni/i }),
+      screen.getByRole('heading', { name: /unite a los primeros estudios en negroni/i }),
     ).toBeInTheDocument()
   })
 
   it('headline is an h2', () => {
     renderWithQuery(<EarlyAccessSection />)
-    expect(screen.getByRole('heading', { name: /sé el primero en probar negroni/i }).tagName).toBe(
+    expect(screen.getByRole('heading', { name: /unite a los primeros estudios en negroni/i }).tagName).toBe(
       'H2',
     )
   })
@@ -40,13 +40,13 @@ describe('EarlyAccessSection', () => {
   it('renders subtitle with early access details', () => {
     renderWithQuery(<EarlyAccessSection />)
     expect(
-      screen.getByText(/acceso anticipado y gratuito para los primeros 50 estudios/i),
+      screen.getByText(/los primeros 50 estudios entran gratis/i),
     ).toBeInTheDocument()
   })
 
-  it('subtitle mentions no credit card required', () => {
+  it('subtitle mentions no commitment required', () => {
     renderWithQuery(<EarlyAccessSection />)
-    expect(screen.getByText(/sin tarjeta de crédito/i)).toBeInTheDocument()
+    expect(screen.getByText(/sin compromiso/i)).toBeInTheDocument()
   })
 
   it('renders the EarlyAccessForm (email field present)', () => {
@@ -70,7 +70,7 @@ describe('EarlyAccessSection', () => {
   it('renders the submit CTA button', () => {
     renderWithQuery(<EarlyAccessSection />)
     expect(
-      screen.getByRole('button', { name: /quiero acceso anticipado/i }),
+      screen.getByRole('button', { name: /quiero mi lugar/i }),
     ).toBeInTheDocument()
   })
 })

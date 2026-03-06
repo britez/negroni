@@ -24,8 +24,8 @@ describe('HeroSection', () => {
       render(<HeroSection />)
       const h1 = screen.getByRole('heading', { level: 1 })
       expect(h1).toBeInTheDocument()
-      expect(h1.textContent).toContain('Gestiona tu estudio de tattoo')
-      expect(h1.textContent).toContain('desde un solo lugar')
+      expect(h1.textContent).toContain('Tu estudio de tattoo,')
+      expect(h1.textContent).toContain('finalmente bajo control')
     })
 
     it('headline has id="hero-headline"', () => {
@@ -35,7 +35,7 @@ describe('HeroSection', () => {
 
     it('highlights the key phrase in amber', () => {
       render(<HeroSection />)
-      const span = screen.getByText('desde un solo lugar')
+      const span = screen.getByText('finalmente bajo control')
       expect(span.className).toContain('text-amber-400')
     })
   })
@@ -50,9 +50,9 @@ describe('HeroSection', () => {
   })
 
   describe('CTA buttons', () => {
-    it('renders the primary CTA "Comenzar gratis"', () => {
+    it('renders the primary CTA "Quiero acceso anticipado"', () => {
       render(<HeroSection />)
-      const btn = screen.getByRole('button', { name: 'Comenzar gratis' })
+      const btn = screen.getByRole('button', { name: 'Quiero acceso anticipado' })
       expect(btn).toBeInTheDocument()
       expect(btn.className).toContain('bg-amber-500')
     })
@@ -64,7 +64,7 @@ describe('HeroSection', () => {
       expect(btn.className).toContain('border-amber-500')
     })
 
-    it('"Comenzar gratis" scrolls to #early-access', async () => {
+    it('"Quiero acceso anticipado" scrolls to #early-access', async () => {
       const mockScrollIntoView = vi.fn()
       const mockEl = { scrollIntoView: mockScrollIntoView }
       vi.spyOn(document, 'getElementById').mockImplementation((id) =>
@@ -72,7 +72,7 @@ describe('HeroSection', () => {
       )
 
       render(<HeroSection />)
-      await userEvent.click(screen.getByRole('button', { name: 'Comenzar gratis' }))
+      await userEvent.click(screen.getByRole('button', { name: 'Quiero acceso anticipado' }))
 
       expect(mockScrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth' })
       vi.restoreAllMocks()
@@ -92,11 +92,11 @@ describe('HeroSection', () => {
       vi.restoreAllMocks()
     })
 
-    it('"Comenzar gratis" does not throw if #early-access does not exist', async () => {
+    it('"Quiero acceso anticipado" does not throw if #early-access does not exist', async () => {
       vi.spyOn(document, 'getElementById').mockReturnValue(null)
       render(<HeroSection />)
       await expect(
-        userEvent.click(screen.getByRole('button', { name: 'Comenzar gratis' })),
+        userEvent.click(screen.getByRole('button', { name: 'Quiero acceso anticipado' })),
       ).resolves.not.toThrow()
       vi.restoreAllMocks()
     })

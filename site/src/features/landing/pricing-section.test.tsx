@@ -25,7 +25,7 @@ describe('PricingSection', () => {
     it('renders the section title as <h2>', () => {
       render(<PricingSection />)
       const heading = screen.getByRole('heading', { level: 2 })
-      expect(heading).toHaveTextContent('Planes para cada estudio')
+      expect(heading).toHaveTextContent('Elegí el plan de tu estudio')
     })
 
     it('heading has id="pricing-headline"', () => {
@@ -36,7 +36,7 @@ describe('PricingSection', () => {
     it('renders the subtitle', () => {
       render(<PricingSection />)
       expect(
-        screen.getByText('Empezá gratis. Escalá cuando lo necesites.'),
+        screen.getByText('Empezá gratis, sin tarjeta. Crecé a tu ritmo.'),
       ).toBeInTheDocument()
     })
   })
@@ -85,7 +85,7 @@ describe('PricingSection', () => {
       render(<PricingSection />)
       expect(
         screen.getByText(
-          'Precios en pesos argentinos. Sin tarjeta de crédito para el plan Free.',
+          'Precios en pesos argentinos (ARS). Podés cambiar de plan cuando quieras.',
         ),
       ).toBeInTheDocument()
     })

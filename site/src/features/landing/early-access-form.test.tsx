@@ -28,7 +28,7 @@ describe('EarlyAccessForm', () => {
     it('renders submit button with correct label', () => {
       renderWithQuery(<EarlyAccessForm />)
       expect(
-        screen.getByRole('button', { name: /quiero acceso anticipado/i }),
+        screen.getByRole('button', { name: /quiero mi lugar/i }),
       ).toBeInTheDocument()
     })
 
@@ -55,7 +55,7 @@ describe('EarlyAccessForm', () => {
 
       await user.type(screen.getByPlaceholderText('hola@mi-estudio.com'), 'not-an-email')
       await user.type(screen.getByPlaceholderText('Black Mamba Tattoo Studio'), 'Mi Estudio')
-      await user.click(screen.getByRole('button', { name: /quiero acceso anticipado/i }))
+      await user.click(screen.getByRole('button', { name: /quiero mi lugar/i }))
 
       await waitFor(() => {
         expect(screen.getByText('Email inválido')).toBeInTheDocument()
@@ -68,7 +68,7 @@ describe('EarlyAccessForm', () => {
 
       await user.type(screen.getByPlaceholderText('hola@mi-estudio.com'), 'test@test.com')
       await user.type(screen.getByPlaceholderText('Black Mamba Tattoo Studio'), 'A')
-      await user.click(screen.getByRole('button', { name: /quiero acceso anticipado/i }))
+      await user.click(screen.getByRole('button', { name: /quiero mi lugar/i }))
 
       await waitFor(() => {
         expect(screen.getByText('Mínimo 2 caracteres')).toBeInTheDocument()
@@ -81,7 +81,7 @@ describe('EarlyAccessForm', () => {
 
       await user.type(screen.getByPlaceholderText('hola@mi-estudio.com'), 'test@test.com')
       await user.type(screen.getByPlaceholderText('Black Mamba Tattoo Studio'), 'A'.repeat(81))
-      await user.click(screen.getByRole('button', { name: /quiero acceso anticipado/i }))
+      await user.click(screen.getByRole('button', { name: /quiero mi lugar/i }))
 
       await waitFor(() => {
         expect(screen.getByText('Máximo 80 caracteres')).toBeInTheDocument()
@@ -94,7 +94,7 @@ describe('EarlyAccessForm', () => {
 
       await user.type(screen.getByPlaceholderText('hola@mi-estudio.com'), 'bad')
       await user.type(screen.getByPlaceholderText('Black Mamba Tattoo Studio'), 'Mi Estudio')
-      await user.click(screen.getByRole('button', { name: /quiero acceso anticipado/i }))
+      await user.click(screen.getByRole('button', { name: /quiero mi lugar/i }))
 
       await waitFor(() => {
         expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true')
@@ -110,10 +110,10 @@ describe('EarlyAccessForm', () => {
 
       await user.type(screen.getByPlaceholderText('hola@mi-estudio.com'), 'founder@estudio.com')
       await user.type(screen.getByPlaceholderText('Black Mamba Tattoo Studio'), 'Black Mamba Tattoo')
-      await user.click(screen.getByRole('button', { name: /quiero acceso anticipado/i }))
+      await user.click(screen.getByRole('button', { name: /quiero mi lugar/i }))
 
       await waitFor(() => {
-        expect(screen.getByText(/te avisamos cuando abramos/i)).toBeInTheDocument()
+        expect(screen.getByText(/sos parte de la lista/i)).toBeInTheDocument()
       })
     })
 
@@ -124,11 +124,11 @@ describe('EarlyAccessForm', () => {
 
       await user.type(screen.getByPlaceholderText('hola@mi-estudio.com'), 'founder@estudio.com')
       await user.type(screen.getByPlaceholderText('Black Mamba Tattoo Studio'), 'Black Mamba Tattoo')
-      await user.click(screen.getByRole('button', { name: /quiero acceso anticipado/i }))
+      await user.click(screen.getByRole('button', { name: /quiero mi lugar/i }))
 
       await waitFor(() => {
         const link = screen.getByRole('link', { name: /@negroni\.app/i })
-        expect(link).toHaveAttribute('href', 'https://instagram.com/negroni.app')
+        expect(link).toHaveAttribute('href', 'https://instagram.com/negroniapp')
       })
     })
 
@@ -139,7 +139,7 @@ describe('EarlyAccessForm', () => {
 
       await user.type(screen.getByPlaceholderText('hola@mi-estudio.com'), 'founder@estudio.com')
       await user.type(screen.getByPlaceholderText('Black Mamba Tattoo Studio'), 'Black Mamba Tattoo')
-      await user.click(screen.getByRole('button', { name: /quiero acceso anticipado/i }))
+      await user.click(screen.getByRole('button', { name: /quiero mi lugar/i }))
 
       await waitFor(() => {
         expect(screen.queryByPlaceholderText('hola@mi-estudio.com')).not.toBeInTheDocument()
@@ -155,10 +155,10 @@ describe('EarlyAccessForm', () => {
 
       await user.type(screen.getByPlaceholderText('hola@mi-estudio.com'), 'founder@estudio.com')
       await user.type(screen.getByPlaceholderText('Black Mamba Tattoo Studio'), 'Black Mamba Tattoo')
-      await user.click(screen.getByRole('button', { name: /quiero acceso anticipado/i }))
+      await user.click(screen.getByRole('button', { name: /quiero mi lugar/i }))
 
       await waitFor(() => {
-        expect(screen.getByText('Algo salió mal, intentá de nuevo.')).toBeInTheDocument()
+        expect(screen.getByText(/algo salió mal/i)).toBeInTheDocument()
       })
     })
 
@@ -169,10 +169,10 @@ describe('EarlyAccessForm', () => {
 
       await user.type(screen.getByPlaceholderText('hola@mi-estudio.com'), 'founder@estudio.com')
       await user.type(screen.getByPlaceholderText('Black Mamba Tattoo Studio'), 'Black Mamba Tattoo')
-      await user.click(screen.getByRole('button', { name: /quiero acceso anticipado/i }))
+      await user.click(screen.getByRole('button', { name: /quiero mi lugar/i }))
 
       await waitFor(() => {
-        expect(screen.getByText('Algo salió mal, intentá de nuevo.')).toBeInTheDocument()
+        expect(screen.getByText(/algo salió mal/i)).toBeInTheDocument()
       })
 
       expect(screen.getByPlaceholderText('hola@mi-estudio.com')).toHaveValue('founder@estudio.com')
@@ -193,7 +193,7 @@ describe('EarlyAccessForm', () => {
 
       await user.type(screen.getByPlaceholderText('hola@mi-estudio.com'), 'founder@estudio.com')
       await user.type(screen.getByPlaceholderText('Black Mamba Tattoo Studio'), 'Black Mamba Tattoo')
-      await user.click(screen.getByRole('button', { name: /quiero acceso anticipado/i }))
+      await user.click(screen.getByRole('button', { name: /quiero mi lugar/i }))
 
       await waitFor(() => {
         expect(screen.getByRole('button')).toBeDisabled()
@@ -201,7 +201,7 @@ describe('EarlyAccessForm', () => {
 
       resolveRequest(new Response('{}', { status: 200 }))
       // await cleanup so React finishes processing the success state before test ends
-      await waitFor(() => expect(screen.queryByText(/enviando/i)).not.toBeInTheDocument())
+      await waitFor(() => expect(screen.queryByText(/anotando/i)).not.toBeInTheDocument())
     })
 
     it('shows "Enviando..." text during pending submission', async () => {
@@ -216,15 +216,15 @@ describe('EarlyAccessForm', () => {
 
       await user.type(screen.getByPlaceholderText('hola@mi-estudio.com'), 'founder@estudio.com')
       await user.type(screen.getByPlaceholderText('Black Mamba Tattoo Studio'), 'Black Mamba Tattoo')
-      await user.click(screen.getByRole('button', { name: /quiero acceso anticipado/i }))
+      await user.click(screen.getByRole('button', { name: /quiero mi lugar/i }))
 
       await waitFor(() => {
-        expect(screen.getByText(/enviando/i)).toBeInTheDocument()
+        expect(screen.getByText(/anotando/i)).toBeInTheDocument()
       })
 
       resolveRequest(new Response('{}', { status: 200 }))
       // await cleanup so React finishes processing the success state before test ends
-      await waitFor(() => expect(screen.queryByText(/enviando/i)).not.toBeInTheDocument())
+      await waitFor(() => expect(screen.queryByText(/anotando/i)).not.toBeInTheDocument())
     })
   })
 
@@ -238,10 +238,10 @@ describe('EarlyAccessForm', () => {
 
       await user.type(screen.getByPlaceholderText('hola@mi-estudio.com'), 'founder@estudio.com')
       await user.type(screen.getByPlaceholderText('Black Mamba Tattoo Studio'), 'Black Mamba Tattoo')
-      await user.click(screen.getByRole('button', { name: /quiero acceso anticipado/i }))
+      await user.click(screen.getByRole('button', { name: /quiero mi lugar/i }))
 
       // Wait for success state — guarantees fetch was called and mutation completed
-      await waitFor(() => expect(screen.getByText(/te avisamos cuando abramos/i)).toBeInTheDocument())
+      await waitFor(() => expect(screen.getByText(/sos parte de la lista/i)).toBeInTheDocument())
 
       const [, options] = vi.mocked(fetch).mock.lastCall!
       expect(JSON.parse(options?.body as string)).toEqual({
@@ -259,10 +259,10 @@ describe('EarlyAccessForm', () => {
 
       await user.type(screen.getByPlaceholderText('hola@mi-estudio.com'), 'founder@estudio.com')
       await user.type(screen.getByPlaceholderText('Black Mamba Tattoo Studio'), 'Black Mamba Tattoo')
-      await user.click(screen.getByRole('button', { name: /quiero acceso anticipado/i }))
+      await user.click(screen.getByRole('button', { name: /quiero mi lugar/i }))
 
       // Wait for success state — guarantees fetch was called and mutation completed
-      await waitFor(() => expect(screen.getByText(/te avisamos cuando abramos/i)).toBeInTheDocument())
+      await waitFor(() => expect(screen.getByText(/sos parte de la lista/i)).toBeInTheDocument())
 
       const [, options] = vi.mocked(fetch).mock.lastCall!
       const body = JSON.parse(options?.body as string)

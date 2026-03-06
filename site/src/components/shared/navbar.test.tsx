@@ -27,28 +27,28 @@ describe('Navbar', () => {
 
     it('renders desktop nav links', () => {
       renderWithProviders(<Navbar />)
-      expect(screen.getByRole('link', { name: /funcionalidades/i })).toBeInTheDocument()
-      expect(screen.getByRole('link', { name: /precios/i })).toBeInTheDocument()
-      expect(screen.getByRole('link', { name: /faq/i })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: /cómo funciona/i })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: /planes/i })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: /preguntas frecuentes/i })).toBeInTheDocument()
     })
 
     it('desktop nav links point to correct anchors', () => {
       renderWithProviders(<Navbar />)
-      expect(screen.getByRole('link', { name: /funcionalidades/i })).toHaveAttribute('href', '#features')
-      expect(screen.getByRole('link', { name: /precios/i })).toHaveAttribute('href', '#pricing')
-      expect(screen.getByRole('link', { name: /faq/i })).toHaveAttribute('href', '#faq')
+      expect(screen.getByRole('link', { name: /cómo funciona/i })).toHaveAttribute('href', '#features')
+      expect(screen.getByRole('link', { name: /planes/i })).toHaveAttribute('href', '#pricing')
+      expect(screen.getByRole('link', { name: /preguntas frecuentes/i })).toHaveAttribute('href', '#faq')
     })
 
-    it('renders "Iniciar sesión" link to /login', () => {
+    it('renders "Entrar" link to /login', () => {
       renderWithProviders(<Navbar />)
-      const loginLinks = screen.getAllByRole('link', { name: /iniciar sesión/i })
+      const loginLinks = screen.getAllByRole('link', { name: /^entrar$/i })
       expect(loginLinks.length).toBeGreaterThanOrEqual(1)
       loginLinks.forEach((link) => expect(link).toHaveAttribute('href', '/login'))
     })
 
-    it('renders "Registrarse" links to /register', () => {
+    it('renders "Empezar gratis" links to /register', () => {
       renderWithProviders(<Navbar />)
-      const registerLinks = screen.getAllByRole('link', { name: /registrarse/i })
+      const registerLinks = screen.getAllByRole('link', { name: /empezar gratis/i })
       expect(registerLinks.length).toBeGreaterThanOrEqual(1)
       registerLinks.forEach((link) => expect(link).toHaveAttribute('href', '/register'))
     })

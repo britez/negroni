@@ -15,19 +15,19 @@ describe('LoginPage', () => {
   it('renders the heading', () => {
     renderWithProviders(<LoginPage />, { route: '/login' })
 
-    expect(screen.getByRole('heading', { name: /bienvenido de vuelta/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /hola de nuevo/i })).toBeInTheDocument()
   })
 
   it('renders the subtitle', () => {
     renderWithProviders(<LoginPage />, { route: '/login' })
 
-    expect(screen.getByText(/ingresá a tu panel de negroni/i)).toBeInTheDocument()
+    expect(screen.getByText(/entrá a tu estudio/i)).toBeInTheDocument()
   })
 
   it('renders the login form', () => {
     renderWithProviders(<LoginPage />, { route: '/login' })
 
-    expect(screen.getByRole('button', { name: /iniciar sesión/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^entrar$/i })).toBeInTheDocument()
   })
 
   it('renders the forgot password button', () => {

@@ -29,7 +29,7 @@ describe('FaqSection', () => {
 
     it('renders the subtitle', () => {
       render(<FaqSection />)
-      expect(screen.getByText(/resolvemos tus dudas antes de empezar/i)).toBeInTheDocument()
+      expect(screen.getByText(/todo lo que querés saber antes de arrancar/i)).toBeInTheDocument()
     })
   })
 

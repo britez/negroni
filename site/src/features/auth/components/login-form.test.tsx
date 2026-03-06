@@ -16,9 +16,9 @@ describe('LoginForm', () => {
       expect(screen.getByLabelText('Contraseña')).toBeInTheDocument()
     })
 
-    it('renders submit button "Iniciar sesión"', () => {
+    it('renders submit button "Entrar"', () => {
       renderWithProviders(<LoginForm />)
-      expect(screen.getByRole('button', { name: 'Iniciar sesión' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument()
     })
 
     it('renders password toggle button', () => {
@@ -34,7 +34,7 @@ describe('LoginForm', () => {
 
       await user.type(screen.getByLabelText('Email'), 'not-an-email')
       await user.type(screen.getByLabelText('Contraseña'), 'secret')
-      await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+      await user.click(screen.getByRole('button', { name: 'Entrar' }))
 
       await waitFor(() => expect(screen.getByText('Email inválido')).toBeInTheDocument())
     })
@@ -44,7 +44,7 @@ describe('LoginForm', () => {
       const user = userEvent.setup()
 
       await user.type(screen.getByLabelText('Email'), 'test@test.com')
-      await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+      await user.click(screen.getByRole('button', { name: 'Entrar' }))
 
       await waitFor(() =>
         expect(screen.getByText('La contraseña es requerida')).toBeInTheDocument(),
@@ -57,7 +57,7 @@ describe('LoginForm', () => {
 
       await user.type(screen.getByLabelText('Email'), 'bad')
       await user.type(screen.getByLabelText('Contraseña'), 'secret')
-      await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+      await user.click(screen.getByRole('button', { name: 'Entrar' }))
 
       await waitFor(() =>
         expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true'),
@@ -72,10 +72,10 @@ describe('LoginForm', () => {
 
       await user.type(screen.getByLabelText('Email'), 'test@test.com')
       await user.type(screen.getByLabelText('Contraseña'), 'secret')
-      await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+      await user.click(screen.getByRole('button', { name: 'Entrar' }))
 
       // Stub resolves quickly — just verify it reaches success
-      await waitFor(() => expect(screen.queryByText(/próximamente/i)).toBeInTheDocument())
+      await waitFor(() => expect(screen.queryByText(/todavía no estamos abiertos/i)).toBeInTheDocument())
     })
   })
 
@@ -86,10 +86,10 @@ describe('LoginForm', () => {
 
       await user.type(screen.getByLabelText('Email'), 'test@test.com')
       await user.type(screen.getByLabelText('Contraseña'), 'secret')
-      await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+      await user.click(screen.getByRole('button', { name: 'Entrar' }))
 
       await waitFor(() => expect(screen.getByRole('status')).toBeInTheDocument())
-      expect(screen.getByText(/próximamente disponible/i)).toBeInTheDocument()
+      expect(screen.getByText(/todavía no estamos abiertos/i)).toBeInTheDocument()
     })
 
     it('hides the form after success', async () => {
@@ -98,7 +98,7 @@ describe('LoginForm', () => {
 
       await user.type(screen.getByLabelText('Email'), 'test@test.com')
       await user.type(screen.getByLabelText('Contraseña'), 'secret')
-      await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+      await user.click(screen.getByRole('button', { name: 'Entrar' }))
 
       await waitFor(() => expect(screen.queryByLabelText('Email')).not.toBeInTheDocument())
     })
@@ -109,10 +109,10 @@ describe('LoginForm', () => {
 
       await user.type(screen.getByLabelText('Email'), 'test@test.com')
       await user.type(screen.getByLabelText('Contraseña'), 'secret')
-      await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
+      await user.click(screen.getByRole('button', { name: 'Entrar' }))
 
       await waitFor(() =>
-        expect(screen.getByRole('link', { name: /quiero acceso anticipado/i })).toBeInTheDocument(),
+        expect(screen.getByRole('link', { name: /quiero mi lugar/i })).toBeInTheDocument(),
       )
     })
   })

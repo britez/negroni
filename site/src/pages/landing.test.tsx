@@ -57,14 +57,14 @@ describe('LandingPage', () => {
 
     it('renders both hero CTA buttons', () => {
       renderWithQuery(<LandingPage />)
-      expect(screen.getByRole('button', { name: 'Comenzar gratis' })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Quiero acceso anticipado' })).toBeInTheDocument()
       expect(screen.getByRole('button', { name: 'Ver planes' })).toBeInTheDocument()
     })
 
     it('renders the features section heading', () => {
       renderWithQuery(<LandingPage />)
       expect(
-        screen.getByRole('heading', { name: 'Todo lo que tu estudio necesita' }),
+        screen.getByRole('heading', { name: 'Todo lo que un estudio de tattoo necesita' }),
       ).toBeInTheDocument()
     })
 
@@ -76,7 +76,7 @@ describe('LandingPage', () => {
 
     it('renders the pricing section heading', () => {
       renderWithQuery(<LandingPage />)
-      expect(screen.getByRole('heading', { name: 'Planes para cada estudio' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Elegí el plan de tu estudio' })).toBeInTheDocument()
     })
 
     it('renders the 4 pricing plan cards', () => {
@@ -87,14 +87,14 @@ describe('LandingPage', () => {
     it('renders the early access section headline', () => {
       renderWithQuery(<LandingPage />)
       expect(
-        screen.getByRole('heading', { name: /sé el primero en probar negroni/i }),
+        screen.getByRole('heading', { name: /unite a los primeros estudios en negroni/i }),
       ).toBeInTheDocument()
     })
 
     it('renders the early access form', () => {
       renderWithQuery(<LandingPage />)
       expect(screen.getByPlaceholderText('hola@mi-estudio.com')).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: /quiero acceso anticipado/i })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: /quiero mi lugar/i })).toBeInTheDocument()
     })
   })
 })

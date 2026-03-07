@@ -90,16 +90,28 @@ describe('useAuthStore', () => {
     })
   })
 
-  describe('accessToken is never persisted', () => {
-    it('does not write accessToken to localStorage', () => {
+  describe('accessToken localStorage persistence', () => {
+    it('persists accessToken to localStorage on setAuth', () => {
       useAuthStore.getState().setAuth('secret-token', 'ref', mockUser)
-      expect(localStorage.getItem('accessToken')).toBeNull()
+      expect(localStorage.getItem('negroni:accessToken')).toBe('secret-token')
+    })
+
+    it('removes accessToken from localStorage on clearAuth', () => {
+      useAuthStore.getState().setAuth('secret-token', 'ref', mockUser)
+      useAuthStore.getState().clearAuth()
       expect(localStorage.getItem('negroni:accessToken')).toBeNull()
+    })
+
+    it('overwrites accessToken in localStorage on subsequent setAuth', () => {
+      useAuthStore.getState().setAuth('first-token', 'ref', mockUser)
+      useAuthStore.getState().setAuth('second-token', 'ref2', mockUser)
+      expect(localStorage.getItem('negroni:accessToken')).toBe('second-token')
     })
 
     it('does not write any token to sessionStorage', () => {
       useAuthStore.getState().setAuth('secret-token', 'ref', mockUser)
       expect(sessionStorage.getItem('accessToken')).toBeNull()
+      expect(sessionStorage.getItem('negroni:accessToken')).toBeNull()
       expect(sessionStorage.getItem('refreshToken')).toBeNull()
     })
   })

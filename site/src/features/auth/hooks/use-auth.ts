@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { isAxiosError } from 'axios'
 import { api } from '@/lib/axios'
 import { useAuthStore } from '@/store/use-auth-store'
-import { decodeJwtPayload } from '@/utils/decode-jwt'
+import { decodeJwtPayload, isJwtExpired } from '@/utils/decode-jwt'
 import type { AuthResponse, AuthUser } from '@/types/auth'
 import type { LoginFormValues } from '../schemas'
 
@@ -75,7 +75,14 @@ export function useAuth() {
   const [isChecking, setIsChecking] = useState(true)
 
   useEffect(() => {
-    const refreshToken = useAuthStore.getState().refreshToken
+    const { accessToken, refreshToken } = useAuthStore.getState()
+
+    // Valid (non-expired) accessToken already in store — seeded from localStorage on init.
+    // No network round-trip needed; the user is already authenticated.
+    if (accessToken && !isJwtExpired(accessToken)) {
+      setIsChecking(false)
+      return
+    }
 
     if (!refreshToken) {
       setIsChecking(false)

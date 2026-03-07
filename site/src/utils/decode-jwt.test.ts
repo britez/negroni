@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { decodeJwtPayload } from './decode-jwt'
+import { decodeJwtPayload, isJwtExpired } from './decode-jwt'
 
 // Helper to build a fake JWT (unsigned, header.payload.signature)
 // Uses encodeURIComponent to properly handle unicode characters
@@ -44,5 +44,47 @@ describe('decodeJwtPayload', () => {
     const token = buildFakeJwt({ fullName: 'María García' })
     const result = decodeJwtPayload<{ fullName: string }>(token)
     expect(result?.fullName).toBe('María García')
+  })
+})
+
+describe('isJwtExpired', () => {
+  const future = Math.floor(Date.now() / 1000) + 3600  // 1 hour ahead
+  const past = Math.floor(Date.now() / 1000) - 3600   // 1 hour behind
+
+  it('returns false for a token with exp in the future', () => {
+    const token = buildFakeJwt({ sub: 'uid', exp: future })
+    expect(isJwtExpired(token)).toBe(false)
+  })
+
+  it('returns true for a token with exp in the past', () => {
+    const token = buildFakeJwt({ sub: 'uid', exp: past })
+    expect(isJwtExpired(token)).toBe(true)
+  })
+
+  it('returns true for a token with no exp claim', () => {
+    const token = buildFakeJwt({ sub: 'uid', role: 'founder' })
+    expect(isJwtExpired(token)).toBe(true)
+  })
+
+  it('returns true for a malformed (non-JWT) string', () => {
+    expect(isJwtExpired('not-a-jwt')).toBe(true)
+  })
+
+  it('returns true for an empty string', () => {
+    expect(isJwtExpired('')).toBe(true)
+  })
+
+  it('respects the bufferMs param — token expiring within buffer is treated as expired', () => {
+    // expires in 3 seconds, buffer is 5 s → expired
+    const soonExp = Math.floor(Date.now() / 1000) + 3
+    const token = buildFakeJwt({ sub: 'uid', exp: soonExp })
+    expect(isJwtExpired(token, 5_000)).toBe(true)
+  })
+
+  it('respects the bufferMs param — token outside buffer is treated as valid', () => {
+    // expires in 60 seconds, buffer is 5 s → valid
+    const laterExp = Math.floor(Date.now() / 1000) + 60
+    const token = buildFakeJwt({ sub: 'uid', exp: laterExp })
+    expect(isJwtExpired(token, 5_000)).toBe(false)
   })
 })

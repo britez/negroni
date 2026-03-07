@@ -52,6 +52,19 @@ function makeAxiosError(status: number, data: Record<string, unknown> = {}) {
 
 const validLoginDto = { email: 'founder@estudio.com', password: 'Password1!' }
 
+// Builds a fake JWT with a future `exp` claim — isJwtExpired() will return false.
+function buildValidJwt(extraPayload: Record<string, unknown> = {}): string {
+  const exp = Math.floor(Date.now() / 1000) + 3600
+  const toBase64Url = (obj: object) =>
+    btoa(unescape(encodeURIComponent(JSON.stringify(obj))))
+      .replace(/=/g, '')
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+  const header = toBase64Url({ alg: 'HS256', typ: 'JWT' })
+  const payload = toBase64Url({ sub: 'uid', studioId: 'sid', role: 'founder', exp, ...extraPayload })
+  return `${header}.${payload}.mock-sig`
+}
+
 describe('useAuth', () => {
   beforeEach(() => {
     mockNavigate.mockReset()
@@ -107,6 +120,41 @@ describe('useAuth', () => {
 
       await waitFor(() => expect(result.current.isChecking).toBe(false))
       expect(useAuthStore.getState().accessToken).toBeNull()
+    })
+  })
+
+  // ── Silent refresh — valid accessToken already in store ─────────────────────────────────
+
+  describe('silent refresh — valid (non-expired) accessToken in store', () => {
+    it('sets isChecking to false without calling the API', async () => {
+      useAuthStore.getState().setAuth(buildValidJwt(), 'any-refresh', {
+        id: 'uid',
+        email: 'test@test.com',
+        fullName: 'Test User',
+        studioId: 'sid',
+        role: 'founder',
+      })
+
+      const { result } = renderHook(() => useAuth(), { wrapper: createWrapper() })
+
+      await waitFor(() => expect(result.current.isChecking).toBe(false))
+      expect(vi.mocked(api.post)).not.toHaveBeenCalled()
+    })
+
+    it('keeps the existing auth state intact', async () => {
+      const validToken = buildValidJwt()
+      useAuthStore.getState().setAuth(validToken, 'any-refresh', {
+        id: 'uid',
+        email: 'test@test.com',
+        fullName: 'Test User',
+        studioId: 'sid',
+        role: 'founder',
+      })
+
+      const { result } = renderHook(() => useAuth(), { wrapper: createWrapper() })
+
+      await waitFor(() => expect(result.current.isChecking).toBe(false))
+      expect(useAuthStore.getState().accessToken).toBe(validToken)
     })
   })
 
@@ -225,14 +273,14 @@ describe('useAuth', () => {
       await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard'))
     })
 
-    it('does not write accessToken to localStorage', async () => {
+    it('persists accessToken to localStorage under negroni:accessToken', async () => {
       vi.mocked(api.post).mockResolvedValueOnce({ data: mockAuthResponse })
       const { result } = renderHook(() => useAuth(), { wrapper: createWrapper() })
 
       act(() => { result.current.login(validLoginDto) })
 
       await waitFor(() => expect(mockNavigate).toHaveBeenCalled())
-      expect(localStorage.getItem('accessToken')).toBeNull()
+      expect(localStorage.getItem('negroni:accessToken')).toBe(mockAuthResponse.data.accessToken)
     })
   })
 

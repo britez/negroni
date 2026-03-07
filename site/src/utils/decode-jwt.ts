@@ -20,3 +20,14 @@ export function decodeJwtPayload<T = Record<string, unknown>>(token: string): T 
     return null
   }
 }
+
+/**
+ * Returns true when the JWT is missing, malformed, has no `exp` claim,
+ * or its expiry falls within `bufferMs` milliseconds (default 5 s).
+ * The buffer avoids using a token on the verge of expiry. Never throws.
+ */
+export function isJwtExpired(token: string, bufferMs = 5_000): boolean {
+  const payload = decodeJwtPayload<{ exp?: number }>(token)
+  if (!payload?.exp) return true
+  return payload.exp * 1000 < Date.now() + bufferMs
+}

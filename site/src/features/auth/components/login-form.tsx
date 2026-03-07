@@ -1,12 +1,12 @@
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useLogin } from '@/features/auth/hooks/use-login'
+import { useAuth } from '@/features/auth/hooks/use-auth'
 import { loginSchema, type LoginFormValues } from '../schemas'
 import { PasswordInput } from './password-input'
 
 export function LoginForm() {
-  const { login, isPending, error: apiError } = useLogin()
+  const { login, loginPending: isPending, loginError: apiError } = useAuth()
 
   const {
     register,

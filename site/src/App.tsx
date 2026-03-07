@@ -8,56 +8,11 @@ import { RegisterPage } from '@/pages/register-page'
 import { DashboardPage } from '@/pages/dashboard'
 import { TermsPage } from '@/pages/terms-page'
 import { PrivacyPage } from '@/pages/privacy-page'
-import { useSilentRefresh } from '@/hooks/use-silent-refresh'
+import { useAuth } from '@/features/auth/hooks/use-auth'
 import './index.css'
 
-function LandingLayout() {
-  return (
-    <>
-      <Navbar />
-      <Outlet />
-      <Footer />
-    </>
-  )
-}
-
-function AuthLayout() {
-  return <Outlet />
-}
-
-const router = createBrowserRouter([
-  {
-    element: <LandingLayout />,
-    children: [
-      { path: '/', element: <LandingPage /> },
-      { path: '/legal/terms', element: <TermsPage /> },
-      { path: '/legal/privacy', element: <PrivacyPage /> },
-    ],
-  },
-  {
-    element: <AuthLayout />,
-    children: [
-      // Public-only routes — redirect authenticated users to /dashboard
-      {
-        element: <AuthGuard requireAuth={false} />,
-        children: [
-          { path: '/login', element: <LoginPage /> },
-          { path: '/register', element: <RegisterPage /> },
-        ],
-      },
-      // Protected routes — redirect unauthenticated users to /login
-      {
-        element: <AuthGuard requireAuth={true} />,
-        children: [
-          { path: '/dashboard', element: <DashboardPage /> },
-        ],
-      },
-    ],
-  },
-])
-
-function AppSilentRefresh() {
-  const { isChecking } = useSilentRefresh()
+function RootLayout() {
+  const { isChecking } = useAuth()
 
   if (isChecking) {
     return (
@@ -83,10 +38,60 @@ function AppSilentRefresh() {
     )
   }
 
-  return <RouterProvider router={router} />
+  return <Outlet />
 }
 
+function LandingLayout() {
+  return (
+    <>
+      <Navbar />
+      <Outlet />
+      <Footer />
+    </>
+  )
+}
+
+function AuthLayout() {
+  return <Outlet />
+}
+
+const router = createBrowserRouter([
+  {
+    element: <RootLayout />,
+    children: [
+      {
+        element: <LandingLayout />,
+        children: [
+          { path: '/', element: <LandingPage /> },
+          { path: '/legal/terms', element: <TermsPage /> },
+          { path: '/legal/privacy', element: <PrivacyPage /> },
+        ],
+      },
+      {
+        element: <AuthLayout />,
+        children: [
+          // Public-only routes — redirect authenticated users to /dashboard
+          {
+            element: <AuthGuard requireAuth={false} />,
+            children: [
+              { path: '/login', element: <LoginPage /> },
+              { path: '/register', element: <RegisterPage /> },
+            ],
+          },
+          // Protected routes — redirect unauthenticated users to /login
+          {
+            element: <AuthGuard requireAuth={true} />,
+            children: [
+              { path: '/dashboard', element: <DashboardPage /> },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+])
+
 export default function App() {
-  return <AppSilentRefresh />
+  return <RouterProvider router={router} />
 }
 

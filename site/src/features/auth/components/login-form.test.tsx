@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '@/test/render-with-providers'
 import { LoginForm } from './login-form'
 import { api } from '@/lib/axios'
+import { useAuthStore } from '@/store/use-auth-store'
 
 vi.mock('@/lib/axios', () => ({
   api: { post: vi.fn() },
@@ -49,6 +50,7 @@ describe('LoginForm', () => {
   beforeEach(() => {
     mockNavigate.mockReset()
     vi.mocked(api.post).mockReset()
+    useAuthStore.getState().clearAuth()
   })
 
   describe('rendering', () => {

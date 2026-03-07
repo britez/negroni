@@ -52,11 +52,15 @@ function parseRegisterError(error: unknown): RegisterApiError {
 export function useRegister() {
   const navigate = useNavigate()
 
-  return useMutation({
-    mutationFn: (dto: RegisterDto) =>
-      api
-        .post<{ data: AuthResponse }>('/auth/register', dto)
-        .then((r) => r.data.data),
+  const { mutate, isPending, error } = useMutation<AuthResponse, RegisterApiError, RegisterDto>({
+    mutationFn: async (dto: RegisterDto) => {
+      try {
+        const r = await api.post<{ data: AuthResponse }>('/auth/register', dto)
+        return r.data.data
+      } catch (err) {
+        throw parseRegisterError(err)
+      }
+    },
     onSuccess: (data) => {
       const payload = decodeJwtPayload<{ sub?: string; studioId?: string; role?: string }>(
         data.accessToken,
@@ -72,6 +76,12 @@ export function useRegister() {
       navigate('/dashboard')
     },
   })
+
+  return {
+    register: (dto: RegisterDto) => mutate(dto),
+    isPending,
+    error,
+  }
 }
 
 export { parseRegisterError }

@@ -1,15 +1,15 @@
 import { useEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { isAxiosError } from 'axios'
 import { registerSchema, type RegisterFormValues } from '../schemas'
-import { useRegister } from '../hooks/use-register'
+import { useRegister } from '@/features/auth/hooks/use-register'
 import { slugify } from '@/utils/slugify'
 import { PasswordInput } from './password-input'
 import { PasswordStrength } from './password-strength'
 
 export function RegisterForm() {
-  const mutation = useRegister()
+  const { register: registerFounder, isPending, error: apiError } = useRegister()
   const slugEditedByUser = useRef(false)
 
   const {
@@ -33,50 +33,25 @@ export function RegisterForm() {
     }
   }, [studioName, setValue])
 
+  // Map typed API errors to React Hook Form field errors
+  useEffect(() => {
+    if (!apiError) return
+    switch (apiError.type) {
+      case 'email_conflict':
+        setError('email', { message: apiError.message })
+        break
+      case 'slug_conflict':
+        setError('studioSlug', { message: apiError.message })
+        break
+      default:
+        setError('root', { message: apiError.message })
+    }
+  }, [apiError, setError])
+
   const onSubmit = (data: RegisterFormValues) => {
     // Strip acceptTerms — not part of the API DTO
     const { acceptTerms: _acceptTerms, ...dto } = data
-    mutation.mutate(dto, {
-      onError: (error) => {
-        if (!isAxiosError(error)) {
-          setError('root', {
-            message:
-              'Algo no salió bien de nuestro lado. Intentá de nuevo o escribinos a hola@negroni.app',
-          })
-          return
-        }
-
-        const status = error.response?.status
-        const message: string =
-          typeof error.response?.data?.message === 'string'
-            ? error.response.data.message
-            : ''
-
-        if (status === 409 && /email/i.test(message)) {
-          setError('email', {
-            message: 'Ya existe una cuenta con ese email. ¿Querés iniciar sesión?',
-          })
-          return
-        }
-        if (status === 409 && /slug/i.test(message)) {
-          setError('studioSlug', {
-            message:
-              'Ese nombre de estudio ya está en uso. Probá con una variación, por ejemplo agregando tu ciudad.',
-          })
-          return
-        }
-        if (status === 429) {
-          setError('root', {
-            message: 'Demasiados intentos. Esperá unos minutos e intentá de nuevo.',
-          })
-          return
-        }
-        setError('root', {
-          message:
-            'Algo no salió bien de nuestro lado. Intentá de nuevo o escribinos a hola@negroni.app',
-        })
-      },
-    })
+    registerFounder(dto)
   }
 
   return (
@@ -199,13 +174,14 @@ export function RegisterForm() {
           />
           <span className="text-sm text-zinc-400">
             Leí y acepto los{' '}
-            <button
-              type="button"
-              onClick={() => alert('Próximamente')}
+            <Link
+              to="/legal/terms"
+              target="_blank"
+              rel="noopener noreferrer"
               className="text-amber-500 hover:text-amber-400 underline"
             >
               términos y condiciones
-            </button>
+            </Link>
           </span>
         </label>
         {errors.acceptTerms && (
@@ -217,10 +193,10 @@ export function RegisterForm() {
 
       <button
         type="submit"
-        disabled={mutation.isPending}
+        disabled={isPending}
         className="w-full px-6 py-3 bg-amber-500 hover:bg-amber-400 disabled:opacity-60 disabled:cursor-not-allowed text-zinc-950 font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
       >
-        {mutation.isPending ? (
+        {isPending ? (
           <>
             <svg aria-hidden="true" className="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />

@@ -33,24 +33,25 @@ El registro es el primer paso del onboarding real. Crea tres recursos de forma a
 | Tests controller (supertest) | ✅ Implementado | 16 tests — `AuthController` con mocks |
 | Tests e2e (DB real) | ✅ Implementado | 12 tests — `auth.e2e-spec.ts` contra PostgreSQL |
 | Swagger `@ApiResponse` | ✅ Implementado | 201 / 400 / 409 en `/auth/register` |
-| Página `/register` (frontend) | ⚠️ Placeholder | UI existe (US-006), no conectada a la API |
-| Zustand auth store | ❌ Falta crear | `src/store/use-auth-store.ts` |
-| React Query mutation hook | ❌ Falta crear | `src/features/auth/hooks/use-register.ts` |
-| Axios instance con interceptors | ❌ Falta crear | `src/lib/axios.ts` |
-| Redirect post-registro | ❌ Falta implementar | Tras registro exitoso → `/dashboard` |
+| Página `/register` (frontend) | ✅ Implementado | Conectada a la API real — `useRegister()` hook |
+| Zustand auth store | ✅ Implementado | `src/store/use-auth-store.ts` — tokens en memoria |
+| React Query mutation hook | ✅ Implementado | `src/features/auth/hooks/use-register.ts` |
+| Axios instance con interceptors | ✅ Implementado | `src/lib/axios.ts` — Bearer token inyectado |
+| Redirect post-registro | ✅ Implementado | Tras registro exitoso → `/dashboard` |
+| Auth guard | ✅ Implementado | `src/components/shared/auth-guard.tsx` — rutas protegidas |
 
 ---
 
 ## Criterios de Aceptación (generales)
 
 - [x] Un founder puede crear su cuenta con: nombre completo, email, contraseña y nombre del estudio
-- [ ] El slug del estudio se genera automáticamente desde el nombre del estudio (frontend)
+- [x] El slug del estudio se genera automáticamente desde el nombre del estudio (frontend)
 - [x] Si el email ya existe, se muestra un error específico (no genérico)
 - [x] Si el slug ya existe, el backend genera uno alternativo con sufijo numérico (ver tarea backend)
 - [x] El usuario queda autenticado inmediatamente tras el registro (sin verificar email en MVP)
-- [ ] El `accessToken` se guarda en memoria (Zustand), nunca en `localStorage`
-- [ ] ~~El `refreshToken` viaja en cookie `httpOnly`~~ → **Decisión arquitectónica:** JWT stateless — `refreshToken` se devuelve en body. El frontend lo guarda en memoria junto al `accessToken`. Sin endpoint de logout.
-- [ ] Tras el registro exitoso, el usuario es redirigido a `/dashboard`
+- [x] El `accessToken` se guarda en memoria (Zustand), nunca en `localStorage`
+- [x] ~~El `refreshToken` viaja en cookie `httpOnly`~~ → **Decisión arquitectónica:** JWT stateless — `refreshToken` se devuelve en body. El frontend lo guarda en memoria junto al `accessToken`. Sin endpoint de logout.
+- [x] Tras el registro exitoso, el usuario es redirigido a `/dashboard`
 
 ---
 
@@ -135,9 +136,9 @@ interface AuthState {
 }
 ```
 
-- [ ] El `accessToken` vive **solo en memoria** (Zustand). No usar `localStorage` ni `sessionStorage`.
-- [ ] El `user` incluye: `id`, `email`, `fullName`, `studioId`, `role` (extraídos de la respuesta del API)
-- [ ] `clearAuth()` resetea ambos campos (se llama en logout)
+- [x] El `accessToken` vive **solo en memoria** (Zustand). No usar `localStorage` ni `sessionStorage`.
+- [x] El `user` incluye: `id`, `email`, `fullName`, `studioId`, `role` (extraídos del payload del JWT vía `decodeJwtPayload()`)
+- [x] `clearAuth()` resetea ambos campos (se llama en logout)
 
 ### F-101.3 — React Query mutation hook
 
@@ -159,7 +160,7 @@ export function useRegister() {
 
 En `site/src/features/auth/register-form.tsx` (existente de US-006):
 
-- [ ] Auto-generar `studioSlug` a partir del `studioName` usando un helper `slugify`:
+- [x] Auto-generar `studioSlug` a partir del `studioName` usando un helper `slugify`:
   ```ts
   // src/utils/slugify.ts
   export function slugify(text: string): string {
@@ -172,13 +173,13 @@ En `site/src/features/auth/register-form.tsx` (existente de US-006):
   }
   ```
   El slug se muestra como campo de texto editable (pre-rellenado, pero el usuario puede modificarlo) con prefijo visual `negroni.app/`
-- [ ] Usar el hook `useRegister()` para el submit
-- [ ] Mapear errores HTTP a mensajes de campo:
-  - `409` con mensaje "email" → error en campo email: `"Este email ya tiene cuenta en Negroni"`
-  - `409` con mensaje "slug" → error en campo slug: `"Este nombre de estudio ya está en uso, modificá el slug"`
-  - `400` → errores de validación por campo (los devuelve el backend con `field` en el payload)
-  - `500` → error general en el formulario
-- [ ] Tras `onSuccess`: llamar `navigate('/dashboard')` con React Router
+- [x] Usar el hook `useRegister()` para el submit
+- [x] Mapear errores HTTP a mensajes de campo:
+  - `409` con mensaje "email" → error en campo email: `"Ya existe una cuenta con ese email. ¿Querés iniciar sesión?"`
+  - `409` con mensaje "slug" → error en campo slug: `"Ese nombre de estudio ya está en uso. Probá con una variación, por ejemplo agregando tu ciudad."`
+  - `429` → banner global: `"Demasiados intentos. Esperá unos minutos e intentá de nuevo."`
+  - `500` / genérico → banner global: `"Algo no salió bien de nuestro lado. Intentá de nuevo o escribinos a hola@negroni.app"`
+- [x] Tras `onSuccess`: llamar `navigate('/dashboard')` con React Router
 
 ### F-101.5 — Schema Zod del formulario de registro
 
@@ -207,8 +208,8 @@ const registerSchema = z.object({
 
 Crear `site/src/components/shared/auth-guard.tsx`:
 
-- [ ] Si el usuario NO está autenticado y accede a `/dashboard/*`, redirigir a `/login`
-- [ ] Si el usuario YA está autenticado y accede a `/login` o `/register`, redirigir a `/dashboard`
+- [x] Si el usuario NO está autenticado y accede a `/dashboard/*`, redirigir a `/login`
+- [x] Si el usuario YA está autenticado y accede a `/login` o `/register`, redirigir a `/dashboard`
 
 ---
 
@@ -321,18 +322,19 @@ Definir los estados del indicador visual de fortaleza de contraseña:
 - [x] Swagger documentado con `@ApiResponse` para 201, 400 y 409
 - [x] ~~B-101.2 logout~~ → N/A por arquitectura JWT stateless
 
-### Frontend ✅
-- [ ] `src/lib/axios.ts` creado con `withCredentials: true`
-- [ ] `src/store/use-auth-store.ts` creado (token en memoria, no localStorage)
-- [ ] `useRegister()` hook creado en `features/auth/hooks/`
-- [ ] `studioSlug` se auto-genera desde `studioName` en tiempo real
-- [ ] Errores de API mapeados a mensajes de campo específicos
-- [ ] Tras registro exitoso: redirect a `/dashboard`
-- [ ] Auth guard implementado: rutas protegidas redirigen a `/login`
+### Frontend ✅ — COMPLETADO
+- [x] `src/lib/axios.ts` creado con `withCredentials: true`
+- [x] `src/store/use-auth-store.ts` creado (token en memoria, no localStorage)
+- [x] `useRegister()` hook creado en `features/auth/hooks/`
+- [x] `studioSlug` se auto-genera desde `studioName` en tiempo real
+- [x] Errores de API mapeados a mensajes de campo específicos
+- [x] Tras registro exitoso: redirect a `/dashboard`
+- [x] Auth guard implementado: rutas protegidas redirigen a `/login`
+- [x] **505 tests pasando** (cobertura ≥ 80%): store (14) + utils (18) + useRegister (15) + RegisterForm (24) + AuthGuard (9) + demás suites
 
-### UX Writing ✅
-- [ ] Textos de error de API definidos y entregados al frontend
-- [ ] Microcopy del campo "Dirección web" documentado y aplicado (sin tecnicismos visibles al usuario)
-- [ ] Estados del indicador de contraseña definidos (Débil / Regular / Fuerte)
-- [ ] Mensajes de error Zod revisados con voz imperativa cercana
-- [ ] Revisión de textos en browser antes de cerrar
+### UX Writing ✅ — COMPLETADO
+- [x] Textos de error de API definidos y aplicados en `register-form.tsx`
+- [x] Microcopy del campo "Dirección web" aplicado: label, helper text y prefijo `negroni.app/`
+- [x] Estados del indicador de contraseña implementados: Débil (rojo) / Regular (amarillo) / Fuerte (verde)
+- [x] Mensajes de error Zod en voz imperativa cercana (ej: `"Ingresá tu nombre completo"`, `"Debés aceptar los términos"`)
+- [x] Textos validados contra `register-form.test.tsx` (24 tests cubriendo todos los casos)

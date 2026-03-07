@@ -1,42 +1,44 @@
+import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useAuth } from '@/features/auth/hooks/use-auth'
+import { useLogin } from '@/features/auth/hooks/use-login'
 import { loginSchema, type LoginFormValues } from '../schemas'
 import { PasswordInput } from './password-input'
 
 export function LoginForm() {
-  const { login } = useAuth()
+  const { login, isPending, error: apiError } = useLogin()
 
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
   })
 
-  const onSubmit = (data: LoginFormValues) => {
-    login.mutate(data)
-  }
+  useEffect(() => {
+    if (apiError) {
+      setError('root', { message: apiError.message })
+    }
+  }, [apiError, setError])
 
-  if (login.isSuccess) {
-    return (
-      <div role="status" aria-live="polite" className="text-center space-y-4 py-4">
-        <p className="text-white font-semibold text-lg">
-          Todavía no estamos abiertos, pero guardamos tu lugar.
-        </p>
-        <p className="text-zinc-400">
-          Anotate en la lista de espera y avisamos cuando abramos.{' '}
-          <a href="/#early-access" className="text-amber-500 hover:text-amber-400 font-medium">
-            Quiero mi lugar
-          </a>
-        </p>
-      </div>
-    )
+  const onSubmit = (data: LoginFormValues) => {
+    login(data)
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+      {errors.root && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          className="rounded-lg bg-red-500/10 border border-red-500/30 px-4 py-3 text-sm text-red-400"
+        >
+          {errors.root.message}
+        </div>
+      )}
+
       <div className="space-y-1">
         <input
           type="email"
@@ -64,10 +66,10 @@ export function LoginForm() {
 
       <button
         type="submit"
-        disabled={login.isPending}
+        disabled={isPending}
         className="w-full px-6 py-3 bg-amber-500 hover:bg-amber-400 disabled:opacity-60 disabled:cursor-not-allowed text-zinc-950 font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
       >
-        {login.isPending ? (
+        {isPending ? (
           <>
             <svg aria-hidden="true" className="animate-spin h-5 w-5" viewBox="0 0 24 24" fill="none">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
@@ -82,3 +84,4 @@ export function LoginForm() {
     </form>
   )
 }
+

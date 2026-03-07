@@ -1,10 +1,56 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, it, expect } from 'vitest'
 import { renderWithProviders } from '@/test/render-with-providers'
 import { LoginForm } from './login-form'
+import { api } from '@/lib/axios'
+
+vi.mock('@/lib/axios', () => ({
+  api: { post: vi.fn() },
+}))
+
+const mockNavigate = vi.fn()
+vi.mock('react-router-dom', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('react-router-dom')>()
+  return { ...actual, useNavigate: () => mockNavigate }
+})
+
+const mockAuthResponse = {
+  data: {
+    accessToken:
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1aWQiLCJzdHVkaW9JZCI6InNpZCIsInJvbGUiOiJmb3VuZGVyIn0.sig',
+    refreshToken: 'refresh-token',
+    user: {
+      id: 'user-uuid',
+      email: 'test@test.com',
+      fullName: 'Test User',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    },
+  },
+}
+
+function makeAxiosError(status: number, data: Record<string, unknown> = {}) {
+  return Object.assign(new Error('AxiosError'), {
+    isAxiosError: true,
+    response: { status, data },
+  })
+}
+
+async function fillAndSubmit(email = 'test@test.com', password = 'Password1!') {
+  const user = userEvent.setup()
+  await user.type(screen.getByLabelText('Email'), email)
+  await user.type(screen.getByLabelText('Contraseña'), password)
+  await user.click(screen.getByRole('button', { name: 'Entrar' }))
+  return user
+}
 
 describe('LoginForm', () => {
+  beforeEach(() => {
+    mockNavigate.mockReset()
+    vi.mocked(api.post).mockReset()
+  })
+
   describe('rendering', () => {
     it('renders email input', () => {
       renderWithProviders(<LoginForm />)
@@ -24,6 +70,11 @@ describe('LoginForm', () => {
     it('renders password toggle button', () => {
       renderWithProviders(<LoginForm />)
       expect(screen.getByRole('button', { name: 'Mostrar contraseña' })).toBeInTheDocument()
+    })
+
+    it('does not show an error banner initially', () => {
+      renderWithProviders(<LoginForm />)
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
   })
 
@@ -63,57 +114,141 @@ describe('LoginForm', () => {
         expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true'),
       )
     })
+
+    it('does not call api.post when validation fails', async () => {
+      renderWithProviders(<LoginForm />)
+      const user = userEvent.setup()
+
+      await user.click(screen.getByRole('button', { name: 'Entrar' }))
+
+      await waitFor(() => expect(screen.getByText('Email inválido')).toBeInTheDocument())
+      expect(vi.mocked(api.post)).not.toHaveBeenCalled()
+    })
   })
 
   describe('loading state', () => {
-    it('submit button is disabled while loading', async () => {
+    it('submit button shows "Entrando..." while loading', async () => {
+      vi.mocked(api.post).mockImplementationOnce(() => new Promise(() => {}))
       renderWithProviders(<LoginForm />)
-      const user = userEvent.setup()
 
-      await user.type(screen.getByLabelText('Email'), 'test@test.com')
-      await user.type(screen.getByLabelText('Contraseña'), 'secret')
-      await user.click(screen.getByRole('button', { name: 'Entrar' }))
+      await fillAndSubmit()
 
-      // Stub resolves quickly — just verify it reaches success
-      await waitFor(() => expect(screen.queryByText(/todavía no estamos abiertos/i)).toBeInTheDocument())
+      await waitFor(() => expect(screen.getByText('Entrando...')).toBeInTheDocument())
+    })
+
+    it('submit button is disabled while loading', async () => {
+      vi.mocked(api.post).mockImplementationOnce(() => new Promise(() => {}))
+      renderWithProviders(<LoginForm />)
+
+      await fillAndSubmit()
+
+      await waitFor(() =>
+        expect(screen.getByRole('button', { name: /entrando/i })).toBeDisabled(),
+      )
     })
   })
 
-  describe('success state', () => {
-    it('shows success message after submit', async () => {
+  describe('on success', () => {
+    it('navigates to /dashboard after successful login', async () => {
+      vi.mocked(api.post).mockResolvedValueOnce({ data: mockAuthResponse })
       renderWithProviders(<LoginForm />)
-      const user = userEvent.setup()
 
-      await user.type(screen.getByLabelText('Email'), 'test@test.com')
-      await user.type(screen.getByLabelText('Contraseña'), 'secret')
-      await user.click(screen.getByRole('button', { name: 'Entrar' }))
+      await fillAndSubmit()
 
-      await waitFor(() => expect(screen.getByRole('status')).toBeInTheDocument())
-      expect(screen.getByText(/todavía no estamos abiertos/i)).toBeInTheDocument()
+      await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/dashboard'))
     })
 
-    it('hides the form after success', async () => {
+    it('does not show an error banner on success', async () => {
+      vi.mocked(api.post).mockResolvedValueOnce({ data: mockAuthResponse })
       renderWithProviders(<LoginForm />)
-      const user = userEvent.setup()
 
-      await user.type(screen.getByLabelText('Email'), 'test@test.com')
-      await user.type(screen.getByLabelText('Contraseña'), 'secret')
-      await user.click(screen.getByRole('button', { name: 'Entrar' }))
+      await fillAndSubmit()
 
-      await waitFor(() => expect(screen.queryByLabelText('Email')).not.toBeInTheDocument())
+      await waitFor(() => expect(mockNavigate).toHaveBeenCalled())
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
+  })
 
-    it('shows early access link in success state', async () => {
+  describe('on error — API error banner', () => {
+    it('shows invalid_credentials message on 401 generic', async () => {
+      vi.mocked(api.post).mockRejectedValueOnce(makeAxiosError(401))
       renderWithProviders(<LoginForm />)
-      const user = userEvent.setup()
 
-      await user.type(screen.getByLabelText('Email'), 'test@test.com')
-      await user.type(screen.getByLabelText('Contraseña'), 'secret')
-      await user.click(screen.getByRole('button', { name: 'Entrar' }))
+      await fillAndSubmit()
 
       await waitFor(() =>
-        expect(screen.getByRole('link', { name: /quiero mi lugar/i })).toBeInTheDocument(),
+        expect(
+          screen.getByText('El email o la contraseña no son correctos.'),
+        ).toBeInTheDocument(),
       )
+    })
+
+    it('error banner has role="alert"', async () => {
+      vi.mocked(api.post).mockRejectedValueOnce(makeAxiosError(401))
+      renderWithProviders(<LoginForm />)
+
+      await fillAndSubmit()
+
+      await waitFor(() => expect(screen.getAllByRole('alert').length).toBeGreaterThan(0))
+    })
+
+    it('shows no_active_studio message on 401 + NO_ACTIVE_STUDIO code', async () => {
+      vi.mocked(api.post).mockRejectedValueOnce(
+        makeAxiosError(401, { code: 'NO_ACTIVE_STUDIO' }),
+      )
+      renderWithProviders(<LoginForm />)
+
+      await fillAndSubmit()
+
+      await waitFor(() =>
+        expect(screen.getByText(/hola@negroni\.app/)).toBeInTheDocument(),
+      )
+    })
+
+    it('shows rate_limit message on 429', async () => {
+      vi.mocked(api.post).mockRejectedValueOnce(makeAxiosError(429))
+      renderWithProviders(<LoginForm />)
+
+      await fillAndSubmit()
+
+      await waitFor(() =>
+        expect(screen.getByText(/Demasiados intentos/)).toBeInTheDocument(),
+      )
+    })
+
+    it('shows server error message on 500', async () => {
+      vi.mocked(api.post).mockRejectedValueOnce(makeAxiosError(500))
+      renderWithProviders(<LoginForm />)
+
+      await fillAndSubmit()
+
+      await waitFor(() =>
+        expect(screen.getByText(/Algo no salió bien/)).toBeInTheDocument(),
+      )
+    })
+
+    it('does not navigate on error', async () => {
+      vi.mocked(api.post).mockRejectedValueOnce(makeAxiosError(401))
+      renderWithProviders(<LoginForm />)
+
+      await fillAndSubmit()
+
+      await waitFor(() =>
+        expect(screen.getByText('El email o la contraseña no son correctos.')).toBeInTheDocument(),
+      )
+      expect(mockNavigate).not.toHaveBeenCalled()
+    })
+
+    it('keeps the form visible after error', async () => {
+      vi.mocked(api.post).mockRejectedValueOnce(makeAxiosError(401))
+      renderWithProviders(<LoginForm />)
+
+      await fillAndSubmit()
+
+      await waitFor(() =>
+        expect(screen.getByText('El email o la contraseña no son correctos.')).toBeInTheDocument(),
+      )
+      expect(screen.getByLabelText('Email')).toBeInTheDocument()
     })
   })
 })

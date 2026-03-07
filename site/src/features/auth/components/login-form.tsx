@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useAuth } from '@/features/auth/hooks/use-auth'
@@ -11,17 +10,10 @@ export function LoginForm() {
   const {
     register,
     handleSubmit,
-    setError,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
   })
-
-  useEffect(() => {
-    if (apiError) {
-      setError('root', { message: apiError.message })
-    }
-  }, [apiError, setError])
 
   const onSubmit = (data: LoginFormValues) => {
     login(data)
@@ -29,13 +21,13 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-      {errors.root && (
+      {apiError && (
         <div
           role="alert"
           aria-live="assertive"
           className="rounded-lg bg-red-500/10 border border-red-500/30 px-4 py-3 text-sm text-red-400"
         >
-          {errors.root.message}
+          {apiError.message}
         </div>
       )}
 

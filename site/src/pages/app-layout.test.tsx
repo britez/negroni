@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
-import { AppLayout } from './app-layout'
+import { AppLayout, layoutReducer, initialLayoutState } from './app-layout'
 import { useAuthStore } from '@/store/use-auth-store'
 import type { AuthUser } from '@/types/auth'
 
@@ -12,6 +12,7 @@ const mockLogout = vi.hoisted(() => vi.fn())
 vi.mock('@/features/auth/hooks/use-auth', () => ({
   useAuth: () => ({
     isChecking: false,
+    user: mockUser,
     login: vi.fn(),
     loginPending: false,
     loginError: null,
@@ -132,5 +133,59 @@ describe('AppLayout', () => {
       fireEvent.click(screen.getByRole('menuitem', { name: /cerrar sesión/i }))
       expect(mockLogout).toHaveBeenCalledTimes(1)
     })
+  })
+})
+
+// ─── layoutReducer unit tests ─────────────────────────────────────────────────
+
+describe('layoutReducer', () => {
+  it('initial state has drawerOpen=false and collapsed=false', () => {
+    expect(initialLayoutState).toEqual({ drawerOpen: false, collapsed: false })
+  })
+
+  it('OPEN_DRAWER sets drawerOpen to true', () => {
+    const next = layoutReducer(initialLayoutState, { type: 'OPEN_DRAWER' })
+    expect(next.drawerOpen).toBe(true)
+  })
+
+  it('CLOSE_DRAWER sets drawerOpen to false', () => {
+    const state = { drawerOpen: true, collapsed: false }
+    const next = layoutReducer(state, { type: 'CLOSE_DRAWER' })
+    expect(next.drawerOpen).toBe(false)
+  })
+
+  it('TOGGLE_COLLAPSE flips collapsed from false to true', () => {
+    const next = layoutReducer(initialLayoutState, { type: 'TOGGLE_COLLAPSE' })
+    expect(next.collapsed).toBe(true)
+  })
+
+  it('TOGGLE_COLLAPSE flips collapsed from true to false', () => {
+    const state = { drawerOpen: false, collapsed: true }
+    const next = layoutReducer(state, { type: 'TOGGLE_COLLAPSE' })
+    expect(next.collapsed).toBe(false)
+  })
+
+  it('OPEN_DRAWER does not change collapsed', () => {
+    const state = { drawerOpen: false, collapsed: true }
+    const next = layoutReducer(state, { type: 'OPEN_DRAWER' })
+    expect(next.collapsed).toBe(true)
+  })
+
+  it('CLOSE_DRAWER does not change collapsed', () => {
+    const state = { drawerOpen: true, collapsed: true }
+    const next = layoutReducer(state, { type: 'CLOSE_DRAWER' })
+    expect(next.collapsed).toBe(true)
+  })
+
+  it('TOGGLE_COLLAPSE does not change drawerOpen', () => {
+    const state = { drawerOpen: true, collapsed: false }
+    const next = layoutReducer(state, { type: 'TOGGLE_COLLAPSE' })
+    expect(next.drawerOpen).toBe(true)
+  })
+
+  it('reducer is a pure function — does not mutate input', () => {
+    const state = { drawerOpen: false, collapsed: false }
+    const frozen = Object.freeze(state)
+    expect(() => layoutReducer(frozen, { type: 'OPEN_DRAWER' })).not.toThrow()
   })
 })

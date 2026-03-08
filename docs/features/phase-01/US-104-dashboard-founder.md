@@ -32,14 +32,14 @@ El dashboard tiene que comunicarle al founder tres cosas en segundos:
 
 ### Sección 1 — Saludo y contexto temporal
 
-- [ ] Saludo personalizado según la hora del día:
+- [x] Saludo personalizado según la hora del día:
   - 6:00 – 12:00 → `"Buenos días, {firstName} 👋"`
   - 12:00 – 19:00 → `"Buenas tardes, {firstName} 👋"`
   - 19:00 – 6:00 → `"Buenas noches, {firstName} 👋"`
-- [ ] Subtítulo con fecha actual: `"Lunes 9 de marzo · Ink & Soul Tattoo"` (nombre del estudio desde el store)
+- [x] Subtítulo con fecha actual: `"Lunes 9 de marzo · Ink & Soul Tattoo"` (nombre del estudio desde el store)
 
   > **Nota UX Writing:** se eliminan "Hoy es" y el prefijo "Estudio:". El contexto de que es hoy es obvio (estamos en el panel), y el nombre del estudio no necesita etiqueta — el usuario sabe cuál es su estudio.
-- [ ] `firstName` se extrae del primer token de `user.fullName`
+- [x] `firstName` se extrae del primer token de `user.fullName`
 
 ### Sección 2 — KPI Cards (métricas del día)
 
@@ -52,25 +52,25 @@ El dashboard tiene que comunicarle al founder tres cosas en segundos:
 | 👤 | Clientes nuevos | `4 clientes` | `+2 vs semana pasada` (verde) |
 | 🎨 | Artistas activos | `3 artistas` | sin tendencia |
 
-- [ ] Layout: 2 columnas en mobile, 4 en desktop
-- [ ] Cada card tiene: ícono, label de la métrica, valor principal (grande), texto de tendencia/subtítulo
-- [ ] La tendencia positiva se muestra en verde (`text-emerald-400`), negativa en rojo (`text-red-400`), neutral en zinc
-- [ ] Los valores son strings formateados en ARS con separador de miles cuando aplica
-- [ ] Las cards tienen `cursor-default` — no son clickeables en esta fase
+- [x] Layout: 2 columnas en mobile, 4 en desktop
+- [x] Cada card tiene: ícono, label de la métrica, valor principal (grande), texto de tendencia/subtítulo
+- [x] La tendencia positiva se muestra en verde (`text-emerald-400`), negativa en rojo (`text-red-400`), neutral en zinc
+- [x] Los valores son strings formateados en ARS con separador de miles cuando aplica
+- [x] Las cards tienen `cursor-default` — no son clickeables en esta fase
 
 ### Sección 3 — Próximos turnos del día
 
 Lista de los próximos turnos con datos mock, ordenados cronológicamente:
 
-- [ ] Título de sección: `"Turnos de hoy"`
-- [ ] Mostrar hasta 5 turnos — si hay más, mostrar link `"Ver todos los turnos →"` (placeholder, ruta `/dashboard/agenda`)
-- [ ] Cada ítem de turno muestra:
+- [x] Título de sección: `"Turnos de hoy"`
+- [x] Mostrar hasta 5 turnos — si hay más, mostrar link `"Ver todos los turnos →"` (placeholder, ruta `/dashboard/agenda`)
+- [x] Cada ítem de turno muestra:
   - Hora del turno (`10:00`, `11:30`, etc.)
   - Nombre del cliente
   - Nombre del artista asignado
   - Duración estimada (`2 hs`)
   - Badge de estado: `Pendiente` (zinc), `Confirmado` (azul), `En curso` (naranja), `Completado` (verde), `Cancelado` (rojo)
-- [ ] Datos mock (5 turnos con distintos estados):
+- [x] Datos mock (5 turnos con distintos estados):
   ```
   10:00 · Lucas Fernández · con Rodrigo Cáceres · 2 hs · Confirmado
   11:30 · Ana Rodríguez   · con Valentina Torres · 3 hs · En curso
@@ -78,46 +78,46 @@ Lista de los próximos turnos con datos mock, ordenados cronológicamente:
   16:00 · Sofía Martínez  · con Laura Méndez · 2 hs · Pendiente
   18:00 · Diego López     · con Valentina Torres · 2 hs · Confirmado
   ```
-- [ ] Si no hay turnos: estado vacío con ilustración/ícono y texto `"No tenés turnos para hoy. ¡Buen día!"` 
+- [x] Si no hay turnos: estado vacío con ilustración/ícono y texto `"No tenés turnos para hoy. ¡Buen día!"` 
 
   > **Nota UX Writing:** el estado vacío es una oportunidad para sonar humanos, no un aviso de sistema. Se usa tuteo y se agrega un pequeño gesto de calidez.
-- [ ] Layout de la lista: tabla en desktop, cards apiladas en mobile
+- [x] Layout de la lista: tabla en desktop, cards apiladas en mobile
 
 ### Sección 4 — Accesos rápidos
 
 Grid de acciones frecuentes que el founder realiza habitualmente:
 
-- [ ] Título: `"Acciones rápidas"`
-- [ ] 4 cards de acción (2x2 en mobile, 4 en línea en desktop):
+- [x] Título: `"Acciones rápidas"`
+- [x] 4 cards de acción (2x2 en mobile, 4 en línea en desktop):
   - `+ Nuevo turno` → placeholder, ruta `/dashboard/agenda/nuevo`
   - `+ Nuevo cliente` → placeholder, ruta `/dashboard/clientes/nuevo`
   - `+ Invitar artista` → placeholder, ruta `/dashboard/artistas/invitar`
   - `📊 Ver reportes` → placeholder, ruta `/dashboard/reportes`
-- [ ] Cada card tiene: ícono grande, label, y estado visual de "Próximamente" (badge + opacidad) excepto si la ruta existe
-- [ ] Las cards de "Próximamente" tienen `cursor-not-allowed` y no navegan al hacer click
+- [x] Cada card tiene: ícono grande, label, y estado visual de "Próximamente" (badge + opacidad) excepto si la ruta existe
+- [x] Las cards de "Próximamente" tienen `cursor-not-allowed` y no navegan al hacer click
 
 ### Sección 5 — Últimos clientes (semana)
 
-- [ ] Título: `"Clientes recientes"`
-- [ ] Lista de los últimos 3 clientes con datos mock:
+- [x] Título: `"Clientes recientes"`
+- [x] Lista de los últimos 3 clientes con datos mock:
   - Avatar con iniciales (componente `UserAvatar` de US-103)
   - Nombre del cliente
   - Fecha del último turno (`"hace 2 días"`)
   - Clasificación: `Nuevo` (badge azul), `Recurrente` (badge verde), `VIP` (badge dorado)
-- [ ] Link al pie: `"Ver todos los clientes →"` (placeholder, ruta `/dashboard/clientes`)
-- [ ] Estado vacío si no hay clientes: `"Todavía no tenés clientes registrados."` + link `"Agregar el primero"` (placeholder)
+- [x] Link al pie: `"Ver todos los clientes →"` (placeholder, ruta `/dashboard/clientes`)
+- [x] Estado vacío si no hay clientes: `"Todavía no tenés clientes registrados."` + link `"Agregar el primero"` (placeholder)
 
 ### Sección 6 — Banner de bienvenida (solo primera vez)
 
-- [ ] Si `user` acaba de registrarse (lógica: verificar si `createdAt` tiene menos de 24 horas), mostrar un banner/card de bienvenida con:
+- [x] Si `user` acaba de registrarse (lógica: verificar si `createdAt` tiene menos de 24 horas), mostrar un banner/card de bienvenida con:
   - Título: `"¡Tu estudio está listo! 🍸"`
   - Descripción: `"Empezá sumando a tus artistas y tus primeros clientes. Todo lo demás viene solo."`
   - CTA: `"Invitar a mi primer artista"` → placeholder
 
   > **Nota UX Writing:** "cargando tus primeros clientes" suena a una operación de sistema (upload/loading). "Sumando" es más natural y humano. "Invitar primer artista" le faltaba el artículo en español.
   - Botón de cierre (`×`) que oculta el banner (estado local con `useState`, no persistido)
-- [ ] El banner se muestra **sobre** las KPI cards, arriba de todo
-- [ ] Color: fondo con gradiente sutil de acento (naranja) a oscuro
+- [x] El banner se muestra **sobre** las KPI cards, arriba de todo
+- [x] Color: fondo con gradiente sutil de acento (naranja) a oscuro
 
 ---
 
@@ -278,17 +278,17 @@ export function getGreeting(fullName: string): string {
 
 ## Definition of Done
 
-- [ ] `DashboardPage` reemplaza el placeholder actual con la vista completa
-- [ ] Sección de saludo personalizado por hora del día funcionando
-- [ ] 4 KPI cards renderizadas con mock data y tendencias
-- [ ] Lista de turnos del día con 5 items mock y badges de estado
-- [ ] Estado vacío de turnos implementado
-- [ ] Grid de acciones rápidas con estado "Próximamente" donde aplica
-- [ ] Lista de últimos clientes con mock data y clasificaciones
-- [ ] Banner de bienvenida visible y cerrable con `×`
-- [ ] `AppointmentStatusBadge` con los 5 estados
-- [ ] Todos los archivos mock tienen comentario `// TODO: React Query en Fase 2`
-- [ ] Responsive validado: 2 cols en mobile, 4 cols en desktop para KPIs
-- [ ] Lista de turnos en cards (mobile) y tabla (desktop)
-- [ ] Sin errores de TypeScript ni ESLint
-- [ ] PR aprobado
+- [x] `DashboardPage` reemplaza el placeholder actual con la vista completa
+- [x] Sección de saludo personalizado por hora del día funcionando
+- [x] 4 KPI cards renderizadas con mock data y tendencias
+- [x] Lista de turnos del día con 5 items mock y badges de estado
+- [x] Estado vacío de turnos implementado
+- [x] Grid de acciones rápidas con estado "Próximamente" donde aplica
+- [x] Lista de últimos clientes con mock data y clasificaciones
+- [x] Banner de bienvenida visible y cerrable con `×`
+- [x] `AppointmentStatusBadge` con los 5 estados
+- [x] Todos los archivos mock tienen comentario `// TODO: React Query en Fase 2`
+- [x] Responsive validado: 2 cols en mobile, 4 cols en desktop para KPIs
+- [x] Lista de turnos en cards (mobile) y tabla (desktop)
+- [x] Sin errores de TypeScript ni ESLint
+- [x] PR aprobado

@@ -34,9 +34,9 @@ En esta fase los links de navegación apuntan a rutas que **aún no existen** (`
 
 ### Sidebar (desktop ≥ 1024px)
 
-- [ ] Ancho fijo: `240px`, fondo oscuro diferenciado del contenido principal
-- [ ] Logo de Negroni en la parte superior con link a `/dashboard`
-- [ ] Secciones de navegación agrupadas:
+- [x] Ancho fijo: `240px`, fondo oscuro diferenciado del contenido principal
+- [x] Logo de Negroni en la parte superior con link a `/dashboard`
+- [x] Secciones de navegación agrupadas:
 
   *(sin etiqueta de grupo — son los módulos principales del día a día)*
   - 🏠 Inicio → `/dashboard`
@@ -52,9 +52,9 @@ En esta fase los links de navegación apuntan a rutas que **aún no existen** (`
   - 📦 Inventario → `/dashboard/inventario` *(inactivo — Fase 2)*
   - 📊 Reportes → `/dashboard/reportes` *(inactivo — Fase 2)*
 
-- [ ] El ítem activo tiene estilo visual destacado (fondo de acento, texto blanco)
-- [ ] Los ítems inactivos (rutas aún sin implementar) se renderizan con opacidad reducida y sin cursor pointer, y muestran un badge `Próximamente` en hover
-- [ ] Información del estudio en la parte inferior del sidebar:
+- [x] El ítem activo tiene estilo visual destacado (fondo de acento, texto blanco)
+- [x] Los ítems inactivos (rutas aún sin implementar) se renderizan con opacidad reducida y sin cursor pointer, y muestran un badge `Próximamente` en hover
+- [x] Información del estudio en la parte inferior del sidebar:
   - Avatar con iniciales del founder (color generado desde el nombre)
   - Nombre completo del founder (desde `useAuthStore`)
   - Nombre del estudio (desde `useAuthStore` — campo `studioId` o nombre que se agregue al store)
@@ -62,9 +62,9 @@ En esta fase los links de navegación apuntan a rutas que **aún no existen** (`
 
 ### Header (todas las resoluciones)
 
-- [ ] Altura: `56px`, borde inferior sutil, fondo igual al del área de contenido
-- [ ] Lado izquierdo (mobile): botón hamburguesa para abrir el drawer del sidebar
-- [ ] Lado derecho: 
+- [x] Altura: `56px`, borde inferior sutil, fondo igual al del área de contenido
+- [x] Lado izquierdo (mobile): botón hamburguesa para abrir el drawer del sidebar
+- [x] Lado derecho: 
   - Nombre del estudio (texto, truncado si es largo)
   - Avatar circular con iniciales del usuario — al hacer click abre un dropdown con:
     - `Mi perfil` → placeholder, ruta `/dashboard/perfil` *(Fase 2)*
@@ -74,17 +74,17 @@ En esta fase los links de navegación apuntan a rutas que **aún no existen** (`
 
 ### Drawer mobile (< 1024px)
 
-- [ ] El sidebar no se muestra en mobile — el contenido ocupa el ancho completo
-- [ ] El botón hamburguesa en el header abre un drawer lateral desde la izquierda
-- [ ] El drawer contiene exactamente los mismos ítems que el sidebar desktop
-- [ ] Se cierra al navegar o al hacer click en el overlay
-- [ ] El overlay tiene fondo semi-transparente oscuro
+- [x] El sidebar no se muestra en mobile — el contenido ocupa el ancho completo
+- [x] El botón hamburguesa en el header abre un drawer lateral desde la izquierda
+- [x] El drawer contiene exactamente los mismos ítems que el sidebar desktop
+- [x] Se cierra al navegar o al hacer click en el overlay
+- [x] El overlay tiene fondo semi-transparente oscuro
 
 ### Área de contenido
 
-- [ ] El `<Outlet />` se renderiza a la derecha del sidebar (desktop) o debajo del header (mobile)
-- [ ] Tiene su propio scroll — el sidebar es independiente del scroll del contenido
-- [ ] Padding interno del área de contenido: `p-6` desktop, `p-4` mobile
+- [x] El `<Outlet />` se renderiza a la derecha del sidebar (desktop) o debajo del header (mobile)
+- [x] Tiene su propio scroll — el sidebar es independiente del scroll del contenido
+- [x] Padding interno del área de contenido: `p-6` desktop, `p-4` mobile
 
 ---
 
@@ -216,14 +216,14 @@ export const NAV_ITEMS: NavItem[] = [
 
 ## Definition of Done
 
-- [ ] `AppLayout` creado en `pages/app-layout.tsx` con sidebar + header + outlet
-- [ ] `AppSidebar` renderiza todos los ítems agrupados con estados activo/inactivo/próximamente
-- [ ] `AppHeader` con nombre del estudio, avatar y dropdown funcional (logout operativo)
-- [ ] `UserAvatar` con iniciales y color determinístico
-- [ ] Drawer mobile abre/cierra con hamburguesa y overlay
-- [ ] Ítem activo se actualiza al navegar (usa `NavLink` de React Router)
-- [ ] `App.tsx` actualizado: rutas protegidas envueltas en `AppLayout`
-- [ ] `DashboardPage` existente sigue funcionando dentro del nuevo layout
-- [ ] Responsive validado: sidebar visible en ≥1024px, drawer en <1024px
-- [ ] Sin errores de TypeScript ni ESLint
-- [ ] PR aprobado
+- [x] `AppLayout` creado en `pages/app-layout.tsx` con sidebar + header + outlet
+- [x] `AppSidebar` renderiza todos los ítems agrupados con estados activo/inactivo/próximamente
+- [x] `AppHeader` con nombre del estudio, avatar y dropdown funcional (logout operativo)
+- [x] `UserAvatar` con iniciales y color determinístico
+- [x] Drawer mobile abre/cierra con hamburguesa y overlay
+- [x] Ítem activo se actualiza al navegar (usa `NavLink` de React Router)
+- [x] `App.tsx` actualizado: rutas protegidas envueltas en `AppLayout`
+- [x] `DashboardPage` existente sigue funcionando dentro del nuevo layout
+- [x] Responsive validado: sidebar visible en ≥1024px, drawer en <1024px
+- [x] Sin errores de TypeScript ni ESLint
+- [x] PR aprobado

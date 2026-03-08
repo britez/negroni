@@ -22,13 +22,15 @@ export class FindClientsByStudioUseCase
   ) {}
 
   async execute(input: FindClientsByStudioInput): Promise<Client[]> {
+    // Always scoped to the requested studio — never leaks cross-studio data.
     const clients = await this.clientRepository.findByStudio(input.studioId);
 
     if (input.requesterRole === StudioRole.ARTIST) {
+      // Artists only see the clients they created within this studio.
       return clients.filter((c) => c.createdByUserId === input.requesterId);
     }
 
-    // FOUNDER and any future admin roles see all clients
+    // FOUNDER sees all clients of THIS studio only (not all of Negroni).
     return clients;
   }
 }

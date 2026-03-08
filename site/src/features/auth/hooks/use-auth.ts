@@ -62,6 +62,7 @@ function buildAuthUser(data: AuthResponse): AuthUser {
     fullName: data.user.fullName,
     studioId: payload?.studioId ?? null,
     role: payload?.role ?? 'founder',
+    createdAt: data.user.createdAt,
   }
 }
 

@@ -11,6 +11,8 @@ export class ClientMapper {
       orm.phone,
       orm.medicalNotes,
       orm.tags ?? [],
+      orm.linkedUserId,
+      orm.createdByUserId,
       orm.createdAt,
       orm.updatedAt,
     );
@@ -25,6 +27,8 @@ export class ClientMapper {
     orm.phone = domain.phone;
     orm.medicalNotes = domain.medicalNotes;
     orm.tags = domain.tags;
+    orm.linkedUserId = domain.linkedUserId;
+    orm.createdByUserId = domain.createdByUserId;
     orm.createdAt = domain.createdAt;
     orm.updatedAt = domain.updatedAt;
     return orm;

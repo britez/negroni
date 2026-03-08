@@ -1,6 +1,13 @@
-import { Entity, PrimaryKey, Property, ManyToOne } from '@mikro-orm/core';
+import { Entity, PrimaryKey, Property, ManyToOne, Unique } from '@mikro-orm/core';
 import { StudioOrmEntity } from '@/infrastructure/studios/persistence/entities/studio-orm.entity';
+import { UserOrmEntity } from '@/infrastructure/users/persistence/entities/user-orm.entity';
 
+/**
+ * Composite unique: only one client per (studio_id, email).
+ * PostgreSQL allows multiple NULLs in a composite unique index, so anonymous
+ * clients (no email) are unaffected.
+ */
+@Unique({ properties: ['studioId', 'email'] })
 @Entity({ tableName: 'client' })
 export class ClientOrmEntity {
   @PrimaryKey({ type: 'uuid' })
@@ -12,7 +19,7 @@ export class ClientOrmEntity {
   @Property()
   fullName!: string;
 
-  @Property({ nullable: true, unique: true })
+  @Property({ nullable: true })
   email?: string;
 
   @Property({ nullable: true })
@@ -23,6 +30,24 @@ export class ClientOrmEntity {
 
   @Property({ type: 'array', nullable: true })
   tags?: string[];
+
+  /**
+   * FK → user.id. Populated when the client's email matches a Negroni account.
+   * Null for anonymous clients.
+   */
+  @ManyToOne(() => UserOrmEntity, {
+    mapToPk: true,
+    fieldName: 'linked_user_id',
+    nullable: true,
+  })
+  linkedUserId?: string;
+
+  /** FK → user.id. The studio member who created this client record. */
+  @ManyToOne(() => UserOrmEntity, {
+    mapToPk: true,
+    fieldName: 'created_by_user_id',
+  })
+  createdByUserId!: string;
 
   @Property()
   createdAt!: Date;

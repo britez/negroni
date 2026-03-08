@@ -59,7 +59,6 @@ export class ClientsController {
     return this.findClientsByStudioUseCase.execute({
       studioId,
       requesterId: user.sub,
-      requesterRole: user.role,
     });
   }
 

@@ -24,6 +24,11 @@ export class MikroOrmClientRepository implements IClientRepository {
     return orm ? ClientMapper.toDomain(orm) : null;
   }
 
+  async findByEmailAndStudio(email: string, studioId: string): Promise<Client | null> {
+    const orm = await this.em.findOne(ClientOrmEntity, { email, studioId });
+    return orm ? ClientMapper.toDomain(orm) : null;
+  }
+
   async save(client: Client): Promise<Client> {
     const existing = await this.em.findOne(ClientOrmEntity, { id: client.id });
     if (existing) {

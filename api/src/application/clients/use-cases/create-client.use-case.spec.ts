@@ -198,6 +198,8 @@ describe('CreateClientUseCase', () => {
 
       expect((err as ClientEmailConflictException).getResponse()).toMatchObject({
         error: 'CLIENT_EMAIL_CONFLICT',
+        email: 'vale@gmail.com',
+        message: expect.stringContaining('vale@gmail.com'),
       });
     });
 

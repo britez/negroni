@@ -31,7 +31,7 @@ export class CreateClientUseCase implements UseCase<CreateClientInput, Client> {
         input.email,
         input.studioId,
       );
-      if (existing) throw new ClientEmailConflictException();
+      if (existing) throw new ClientEmailConflictException(input.email);
     }
 
     // 2. Auto-link to a Negroni user account if email matches

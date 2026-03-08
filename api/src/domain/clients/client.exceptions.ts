@@ -7,10 +7,11 @@ export class ClientNotFoundException extends NotFoundException {
 }
 
 export class ClientEmailConflictException extends ConflictException {
-  constructor() {
+  constructor(email: string) {
     super({
       error: 'CLIENT_EMAIL_CONFLICT',
-      message: 'Ya existe un cliente con ese email en este estudio.',
+      message: `Ya existe un cliente con el email "${email}" en este estudio.`,
+      email,
     });
   }
 }

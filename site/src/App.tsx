@@ -5,6 +5,7 @@ import { AuthGuard } from '@/components/shared/auth-guard'
 import { LandingPage } from '@/pages/landing'
 import { LoginPage } from '@/pages/login-page'
 import { RegisterPage } from '@/pages/register-page'
+import { AppLayout } from '@/pages/app-layout'
 import { DashboardPage } from '@/pages/dashboard'
 import { TermsPage } from '@/pages/terms-page'
 import { PrivacyPage } from '@/pages/privacy-page'
@@ -61,7 +62,13 @@ const router = createBrowserRouter([
           {
             element: <AuthGuard requireAuth={true} />,
             children: [
-              { path: '/dashboard', element: <DashboardPage /> },
+              {
+                element: <AppLayout />,
+                children: [
+                  { path: '/dashboard', element: <DashboardPage /> },
+                  // future modules added here (Fase 2+)
+                ],
+              },
             ],
           },
         ],

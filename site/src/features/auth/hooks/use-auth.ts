@@ -90,13 +90,17 @@ export function useAuth() {
     }
 
     api
-      .post<{ data: AuthResponse }>('/auth/refresh', { refreshToken })
+      .post<{ data: { accessToken: string; refreshToken: string } }>('/auth/refresh', { refreshToken })
       .then(({ data }) => {
-        useAuthStore.getState().setAuth(
-          data.data.accessToken,
-          data.data.refreshToken,
-          buildAuthUser(data.data),
-        )
+        // /auth/refresh does NOT return user — preserve the one already in store
+        const currentUser = useAuthStore.getState().user
+        if (currentUser) {
+          useAuthStore.getState().setAuth(
+            data.data.accessToken,
+            data.data.refreshToken,
+            currentUser,
+          )
+        }
       })
       .catch(() => {
         useAuthStore.getState().clearAuth()
@@ -137,9 +141,13 @@ export function useAuth() {
     },
   })
 
+  const user = useAuthStore((s) => s.user)
+
   return {
     // hydration
     isChecking,
+    // user
+    user,
     // login
     login: (dto: LoginFormValues) => loginMutate(dto),
     loginPending,

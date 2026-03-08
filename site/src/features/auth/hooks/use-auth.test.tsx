@@ -32,6 +32,15 @@ const mockAuthResponse = {
   },
 }
 
+// /auth/refresh returns only tokens — no user field
+const mockRefreshResponse = {
+  data: {
+    accessToken:
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1aWQiLCJzdHVkaW9JZCI6InNpZCIsInJvbGUiOiJmb3VuZGVyIn0.sig',
+    refreshToken: 'refresh-token',
+  },
+}
+
 function createWrapper() {
   const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
   return function Wrapper({ children }: { children: ReactNode }) {
@@ -87,6 +96,11 @@ describe('useAuth', () => {
     it('exposes logout function', () => {
       const { result } = renderHook(() => useAuth(), { wrapper: createWrapper() })
       expect(typeof result.current.logout).toBe('function')
+    })
+
+    it('exposes user (null when not authenticated)', () => {
+      const { result } = renderHook(() => useAuth(), { wrapper: createWrapper() })
+      expect(result.current.user).toBeNull()
     })
 
     it('starts with loginPending false', () => {
@@ -182,7 +196,7 @@ describe('useAuth', () => {
     })
 
     it('calls POST /auth/refresh with refreshToken in body', async () => {
-      vi.mocked(api.post).mockResolvedValueOnce({ data: mockAuthResponse })
+      vi.mocked(api.post).mockResolvedValueOnce({ data: mockRefreshResponse })
       const { result } = renderHook(() => useAuth(), { wrapper: createWrapper() })
 
       await waitFor(() => expect(result.current.isChecking).toBe(false))
@@ -192,23 +206,23 @@ describe('useAuth', () => {
     })
 
     it('updates store with new tokens on success', async () => {
-      vi.mocked(api.post).mockResolvedValueOnce({ data: mockAuthResponse })
+      vi.mocked(api.post).mockResolvedValueOnce({ data: mockRefreshResponse })
       const { result } = renderHook(() => useAuth(), { wrapper: createWrapper() })
 
       await waitFor(() => expect(result.current.isChecking).toBe(false))
-      expect(useAuthStore.getState().accessToken).toBe(mockAuthResponse.data.accessToken)
+      expect(useAuthStore.getState().accessToken).toBe(mockRefreshResponse.data.accessToken)
       expect(useAuthStore.getState().refreshToken).toBe('refresh-token')
     })
 
-    it('updates user in store on success', async () => {
-      vi.mocked(api.post).mockResolvedValueOnce({ data: mockAuthResponse })
+    it('preserves the existing user from store on success', async () => {
+      vi.mocked(api.post).mockResolvedValueOnce({ data: mockRefreshResponse })
       const { result } = renderHook(() => useAuth(), { wrapper: createWrapper() })
 
       await waitFor(() => expect(result.current.isChecking).toBe(false))
       const user = useAuthStore.getState().user
-      expect(user?.id).toBe('user-uuid')
-      expect(user?.studioId).toBe('sid')
-      expect(user?.role).toBe('founder')
+      // user must be the one seeded in beforeEach, not overwritten
+      expect(user?.id).toBe('uid')
+      expect(user?.email).toBe('test@test.com')
     })
 
     it('clears auth on refresh failure', async () => {
@@ -375,7 +389,7 @@ describe('useAuth', () => {
 
     it('clears the auth store', async () => {
       // Must mock BEFORE renderHook so the silent refresh effect finds an implementation
-      vi.mocked(api.post).mockResolvedValueOnce({ data: mockAuthResponse })
+      vi.mocked(api.post).mockResolvedValueOnce({ data: mockRefreshResponse })
       const { result } = renderHook(() => useAuth(), { wrapper: createWrapper() })
       await waitFor(() => expect(result.current.isChecking).toBe(false))
 
@@ -389,7 +403,7 @@ describe('useAuth', () => {
     })
 
     it('navigates to /login', async () => {
-      vi.mocked(api.post).mockResolvedValueOnce({ data: mockAuthResponse })
+      vi.mocked(api.post).mockResolvedValueOnce({ data: mockRefreshResponse })
       const { result } = renderHook(() => useAuth(), { wrapper: createWrapper() })
       await waitFor(() => expect(result.current.isChecking).toBe(false))
 

@@ -10,8 +10,9 @@ import {
   HttpStatus,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { JwtGuard, StudioContextGuard } from '@/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { JwtGuard, StudioContextGuard, CurrentUser } from '@/common';
+import { JwtPayload } from '@/common/decorators/current-user.decorator';
 import { CreateClientUseCase } from '@/application/clients/use-cases/create-client.use-case';
 import { FindClientsByStudioUseCase } from '@/application/clients/use-cases/find-clients-by-studio.use-case';
 import { FindClientByIdUseCase } from '@/application/clients/use-cases/find-client-by-id.use-case';
@@ -34,15 +35,32 @@ export class ClientsController {
   ) {}
 
   @ApiOperation({ summary: 'Create a new client in the studio' })
+  @ApiResponse({ status: 201, description: 'Client created.' })
+  @ApiResponse({ status: 409, description: 'Email already exists in this studio (CLIENT_EMAIL_CONFLICT).' })
   @Post()
-  create(@Param('studioId') studioId: string, @Body() dto: CreateClientDto) {
-    return this.createClientUseCase.execute({ studioId, ...dto });
+  create(
+    @Param('studioId') studioId: string,
+    @Body() dto: CreateClientDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.createClientUseCase.execute({
+      studioId,
+      createdByUserId: user.sub,
+      ...dto,
+    });
   }
 
-  @ApiOperation({ summary: 'List all clients for a studio' })
+  @ApiOperation({ summary: 'List clients for the studio (filtered by role)' })
   @Get()
-  findAll(@Param('studioId') studioId: string) {
-    return this.findClientsByStudioUseCase.execute(studioId);
+  findAll(
+    @Param('studioId') studioId: string,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.findClientsByStudioUseCase.execute({
+      studioId,
+      requesterId: user.sub,
+      requesterRole: user.role,
+    });
   }
 
   @ApiOperation({ summary: 'Get a client by ID' })

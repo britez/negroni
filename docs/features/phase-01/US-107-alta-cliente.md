@@ -79,8 +79,12 @@
 - [x] Crear `ClientEmailConflictException` en `domain/clients/client.exceptions.ts`:
   ```ts
   export class ClientEmailConflictException extends ConflictException {
-    constructor() {
-      super({ error: 'CLIENT_EMAIL_CONFLICT', message: 'Ya existe un cliente con ese email en este estudio.' });
+    constructor(email: string) {
+      super({
+        error: 'CLIENT_EMAIL_CONFLICT',
+        message: `Ya existe un cliente con el email "${email}" en este estudio.`,
+        email,
+      });
     }
   }
   ```
@@ -88,14 +92,17 @@
 ### Use Case — FindClientsByStudio (enriquecer)
 
 - [x] Actualizar `FindClientsByStudioUseCase`:
-  - Si el usuario tiene rol `artist` → filtrar solo clientes donde `createdByUserId === requesterId`
-  - Si tiene rol `founder` → devolver todos
-  - Input agrega: `requesterId: string`, `requesterRole: string`
+  - Input: `{ studioId, requesterId }` — **el rol NO se recibe como parámetro**
+  - Inyecta `STUDIO_MEMBERSHIP_REPOSITORY` y resuelve el rol desde la DB (`findByUserAndStudio`)
+  - Si la membresía no existe → `ForbiddenException` (defensa contra bypass de guard)
+  - Si `role === ARTIST` → filtrar solo clientes donde `createdByUserId === requesterId`
+  - Si `role === FOUNDER` → devolver todos los clientes del studio (nunca cross-studio)
+  - **Motivación SOLID:** el rol es fuente de verdad en DB, no en el JWT; el caller no puede mentir sobre su rol
 
 ### Controlador
 
 - [x] Actualizar `ClientsController.create()` para pasar `createdByUserId: user.sub` desde `@CurrentUser()`
-- [x] Actualizar `ClientsController.findAll()` para pasar `requesterId` y `requesterRole`
+- [x] Actualizar `ClientsController.findAll()` para pasar solo `{ studioId, requesterId }` — sin `requesterRole`
 - [x] `CreateClientDto` no expone `createdByUserId` en el body — viene del JWT vía `@CurrentUser()`
 
 ### Repository port
@@ -107,18 +114,19 @@
 
 ### Testing
 
-- [x] `CreateClientUseCase` — 14 tests (`create-client.use-case.spec.ts`):
+- [x] `CreateClientUseCase` — 11 tests (`create-client.use-case.spec.ts`):
   - ✅ TC-1: Cliente anónimo (sin email) → se crea sin `linkedUserId`, sin llamadas a USER_REPOSITORY
   - ✅ TC-2: Email de usuario existente en Negroni → `linkedUserId` poblado automáticamente
   - ✅ TC-2: Email de usuario no registrado → se crea sin `linkedUserId` (no es error)
-  - ✅ TC-3: Email duplicado en el estudio → `ClientEmailConflictException` 409
+  - ✅ TC-3: Email duplicado en el estudio → `ClientEmailConflictException` 409 con `email` y mensaje interpolado
   - ✅ TC-4: Mismo email en distinto estudio → permitido (unicidad es per-studio)
-- [x] `FindClientsByStudioUseCase` — 8 tests (`find-clients-by-studio.use-case.spec.ts`):
-  - ✅ TC-1: Founder ve todos los clientes del estudio (incluyendo los de artistas)
+- [x] `FindClientsByStudioUseCase` — 10 tests (`find-clients-by-studio.use-case.spec.ts`):
+  - ✅ TC-1: Founder ve todos los clientes del estudio, resuelve rol desde membresía (no desde JWT)
   - ✅ TC-2: Artista solo ve los clientes que él creó
   - ✅ TC-3: Estudio vacío → lista vacía para founder y artista
+  - ✅ TC-4: Membresía no encontrada → `ForbiddenException` (defensa contra bypass de guard)
 
-**Total backend: 71 tests passing, cobertura ≥80% en domain/clients y use cases testeados.**
+**Total: 73 tests unitarios + 12 e2e = 85 tests passing. Cobertura ≥80% en domain/clients y use cases testeados.**
 
 ---
 
@@ -154,7 +162,11 @@ Body (solo fullName obligatorio):
 }
 
 → 409 Conflict
-{ "error": "CLIENT_EMAIL_CONFLICT", "message": "Ya existe un cliente con ese email en este estudio." }
+{
+  "error": "CLIENT_EMAIL_CONFLICT",
+  "message": "Ya existe un cliente con el email \"vale@gmail.com\" en este estudio.",
+  "email": "vale@gmail.com"
+}
 ```
 
 ```
@@ -319,9 +331,12 @@ site/src/features/clients/
 
 - [x] `POST /clients` crea cliente anónimo (solo nombre) y cliente con email
 - [x] `POST /clients` vincula `linkedUserId` automáticamente si el email existe en Negroni
-- [x] `POST /clients` retorna 409 ante email duplicado en el mismo estudio
+- [x] `POST /clients` retorna 409 con email interpolado en mensaje ante email duplicado en el mismo estudio
 - [x] `GET /clients` filtra por rol: artista ve solo sus clientes, founder ve todos
-- [x] Tests de use cases pasan en CI (71 tests passing)
+- [x] El rol se resuelve desde `studio_membership` en DB, no desde el JWT
+- [x] Tests unitarios pasan en CI (73 passing)
+- [x] Tests e2e pasan en CI (12 passing)
+- [x] Validado con curl en entorno local
 - [ ] La ruta `/clientes` es accesible desde el sidebar
 - [ ] `ClientForm` se puede completar y enviar desde el navegador
 - [ ] El badge "Cuenta Negroni vinculada" es visible en la card cuando aplica

@@ -12,6 +12,7 @@ const mockLogout = vi.hoisted(() => vi.fn())
 vi.mock('@/features/auth/hooks/use-auth', () => ({
   useAuth: () => ({
     isChecking: false,
+    user: mockUser,
     login: vi.fn(),
     loginPending: false,
     loginError: null,
@@ -92,8 +93,8 @@ describe('AppSidebar', () => {
 
     it('renders "Próximamente" badge text for all unavailable items', () => {
       renderSidebar()
-      // 7 unavailable items, each has a hidden badge span in the DOM
-      expect(screen.getAllByText('Próximamente')).toHaveLength(7)
+      // 6 unavailable items (Clientes is now available), each has a hidden badge span in the DOM
+      expect(screen.getAllByText('Próximamente')).toHaveLength(6)
     })
   })
 
@@ -187,6 +188,82 @@ describe('AppSidebar', () => {
     it('dialog has aria-modal="true"', () => {
       renderSidebar({ drawerOpen: true })
       expect(screen.getByRole('dialog')).toHaveAttribute('aria-modal', 'true')
+    })
+  })
+
+  // ── Collapsed mode ─────────────────────────────────────────────────────────
+
+  describe('collapsed mode', () => {
+    it('aside has data-collapsed="true" when collapsed', () => {
+      renderSidebar({ collapsed: true })
+      expect(screen.getByRole('complementary', { name: 'Barra lateral' })).toHaveAttribute(
+        'data-collapsed',
+        'true',
+      )
+    })
+
+    it('aside has data-collapsed="false" when expanded', () => {
+      renderSidebar({ collapsed: false })
+      expect(screen.getByRole('complementary', { name: 'Barra lateral' })).toHaveAttribute(
+        'data-collapsed',
+        'false',
+      )
+    })
+
+    it('hides nav item labels when collapsed', () => {
+      renderSidebar({ collapsed: true })
+      // Labels should not be visible as direct text nodes (they move to tooltips)
+      expect(screen.queryByText('Gestión')).not.toBeInTheDocument()
+    })
+
+    it('hides the Negroni logo when collapsed', () => {
+      renderSidebar({ collapsed: true })
+      expect(screen.queryByRole('link', { name: 'Negroni' })).not.toBeInTheDocument()
+    })
+
+    it('shows the Negroni logo when expanded', () => {
+      renderSidebar({ collapsed: false })
+      expect(screen.getByRole('link', { name: 'Negroni' })).toBeInTheDocument()
+    })
+
+    it('renders the collapse toggle button when onToggleCollapse is provided', () => {
+      renderSidebar({ onToggleCollapse: vi.fn() })
+      expect(screen.getByRole('button', { name: /colapsar sidebar/i })).toBeInTheDocument()
+    })
+
+    it('toggle button label is "Expandir sidebar" when collapsed', () => {
+      renderSidebar({ collapsed: true, onToggleCollapse: vi.fn() })
+      expect(screen.getByRole('button', { name: /expandir sidebar/i })).toBeInTheDocument()
+    })
+
+    it('calls onToggleCollapse when the toggle button is clicked', () => {
+      const onToggleCollapse = vi.fn()
+      renderSidebar({ onToggleCollapse })
+      fireEvent.click(screen.getByRole('button', { name: /colapsar sidebar/i }))
+      expect(onToggleCollapse).toHaveBeenCalledTimes(1)
+    })
+
+    it('renders UserAvatar when collapsed', () => {
+      renderSidebar({ collapsed: true })
+      // Avatar still present in collapsed mode
+      expect(screen.getByText('AT')).toBeInTheDocument()
+    })
+
+    it('renders logout button (icon-only) when collapsed', () => {
+      renderSidebar({ collapsed: true })
+      expect(screen.getByRole('button', { name: /cerrar sesión/i })).toBeInTheDocument()
+    })
+
+    it('calls logout when icon-only logout button is clicked in collapsed mode', () => {
+      renderSidebar({ collapsed: true })
+      fireEvent.click(screen.getByRole('button', { name: /cerrar sesión/i }))
+      expect(mockLogout).toHaveBeenCalledTimes(1)
+    })
+
+    it('renders tooltip text for nav items when collapsed', () => {
+      renderSidebar({ collapsed: true })
+      // Tooltips are in the DOM (CSS-hidden, but present for a11y)
+      expect(screen.getByRole('tooltip', { name: 'Inicio' })).toBeInTheDocument()
     })
   })
 })

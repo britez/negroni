@@ -7,6 +7,7 @@ import { LoginPage } from '@/pages/login-page'
 import { RegisterPage } from '@/pages/register-page'
 import { AppLayout } from '@/pages/app-layout'
 import { DashboardPage } from '@/pages/dashboard'
+import { ClientsPage } from '@/pages/clients-page'
 import { TermsPage } from '@/pages/terms-page'
 import { PrivacyPage } from '@/pages/privacy-page'
 import { useAuth } from '@/features/auth/hooks/use-auth'
@@ -66,6 +67,7 @@ const router = createBrowserRouter([
                 element: <AppLayout />,
                 children: [
                   { path: '/dashboard', element: <DashboardPage /> },
+                  { path: '/clientes', element: <ClientsPage /> },
                   // future modules added here (Fase 2+)
                 ],
               },

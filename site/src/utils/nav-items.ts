@@ -9,7 +9,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Inicio',      icon: '🏠', href: '/dashboard',             available: true,  group: 'operaciones' },
   { label: 'Agenda',      icon: '🗓️',  href: '/dashboard/agenda',      available: false, group: 'operaciones' },
-  { label: 'Clientes',    icon: '👤', href: '/dashboard/clientes',    available: false, group: 'operaciones' },
+  { label: 'Clientes',    icon: '👤', href: '/clientes',             available: true,  group: 'operaciones' },
   { label: 'Artistas',    icon: '🎨', href: '/dashboard/artistas',    available: false, group: 'operaciones' },
   { label: 'Facturación', icon: '💳', href: '/dashboard/facturacion', available: false, group: 'gestion'     },
   { label: 'Portfolio',   icon: '🖼️',  href: '/dashboard/portfolio',   available: false, group: 'gestion'     },

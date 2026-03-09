@@ -337,8 +337,8 @@ site/src/features/clients/
 - [x] Tests unitarios pasan en CI (73 passing)
 - [x] Tests e2e pasan en CI (12 passing)
 - [x] Validado con curl en entorno local
-- [ ] La ruta `/clientes` es accesible desde el sidebar
-- [ ] `ClientForm` se puede completar y enviar desde el navegador
-- [ ] El badge "Cuenta Negroni vinculada" es visible en la card cuando aplica
-- [ ] El buscador filtra en tiempo real
-- [ ] El estado vacío tiene CTA funcional
+- [x] La ruta `/clientes` es accesible desde el sidebar
+- [x] `ClientForm` se puede completar y enviar desde el navegador
+- [x] El badge "Cuenta Negroni vinculada" es visible en la card cuando aplica
+- [x] El buscador filtra en tiempo real
+- [x] El estado vacío tiene CTA funcional

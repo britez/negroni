@@ -51,6 +51,10 @@ import { CreateInventoryItemUseCase } from './application/inventory/use-cases/cr
 import { FindInventoryByStudioUseCase } from './application/inventory/use-cases/find-inventory-by-studio.use-case';
 import { UpdateInventoryItemUseCase } from './application/inventory/use-cases/update-inventory-item.use-case';
 
+// ── Use Cases — TattooWorks ─────────────────────────────────────────────────
+import { CreateTattooWorkUseCase } from './application/tattoo-works/use-cases/create-tattoo-work.use-case';
+import { FindTattooWorksByClientUseCase } from './application/tattoo-works/use-cases/find-tattoo-works-by-client.use-case';
+
 // ── Application Services ────────────────────────────────────────────────────
 import { RegisterFounderUseCase } from './application/auth/use-cases/register-founder.use-case';
 import { LoginUseCase } from './application/auth/use-cases/login.use-case';
@@ -98,6 +102,9 @@ const USE_CASES = [
   CreateInventoryItemUseCase,
   FindInventoryByStudioUseCase,
   UpdateInventoryItemUseCase,
+  // TattooWorks
+  CreateTattooWorkUseCase,
+  FindTattooWorksByClientUseCase,
   // Auth
   RegisterFounderUseCase,
   LoginUseCase,

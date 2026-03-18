@@ -12,6 +12,7 @@ const mockLogout = vi.hoisted(() => vi.fn())
 vi.mock('@/features/auth/hooks/use-auth', () => ({
   useAuth: () => ({
     isChecking: false,
+    user: mockUser,
     login: vi.fn(),
     loginPending: false,
     loginError: null,

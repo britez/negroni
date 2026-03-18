@@ -17,6 +17,7 @@ import { BillingController } from './infrastructure/billing/http/billing.control
 import { PortfolioController } from './infrastructure/portfolio/http/portfolio.controller';
 import { InventoryController } from './infrastructure/inventory/http/inventory.controller';
 import { UploadsController } from './infrastructure/uploads/uploads.controller';
+import { TattooWorksController } from './infrastructure/tattoo-works/http/tattoo-works.controller';
 
 // ── Services (infrastructure-only) ──────────────────────────────────────────
 import { UploadsService } from './infrastructure/uploads/uploads.service';
@@ -74,6 +75,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
     PortfolioController,
     InventoryController,
     UploadsController,
+    TattooWorksController,
   ],
   providers: [
     JwtStrategy,

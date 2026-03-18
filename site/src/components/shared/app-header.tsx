@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/features/auth/hooks/use-auth'
-import { useAuthStore } from '@/store/use-auth-store'
 import { UserAvatar } from './user-avatar'
 
 export interface AppHeaderProps {
@@ -10,8 +9,7 @@ export interface AppHeaderProps {
 
 export function AppHeader({ onMenuOpen }: AppHeaderProps) {
   const [dropdownOpen, setDropdownOpen] = useState(false)
-  const { logout } = useAuth()
-  const user = useAuthStore((s) => s.user)
+  const { logout, user } = useAuth()
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   // Close dropdown when clicking outside

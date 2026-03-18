@@ -24,8 +24,11 @@
 | [US-112](./US-112-portfolio-digital.md) | Portfolio Digital | 🟡 Media | 7 | 3 | 3 | 1 |
 | [US-113](./US-113-inventario-insumos.md) | Inventario de Insumos | 🟡 Media | 6 | 3 | 3 | — |
 | [US-114](./US-114-reportes-mvp.md) | Reportes MVP | 🟠 Alta | 6 | 3 | 3 | — |
+| [US-115](./US-115-dashboard-clientes-reales.md) | Dashboard: Clientes reales | 🟡 Alta | 3 | — | 3 | — |
+| [US-116](./US-116-vista-global-trabajos.md) | Vista Global de Trabajos | 🟠 Alta | 8 | 3 | 4 | 1 |
+| [US-117](./US-117-dashboard-trabajos-pendientes.md) | Dashboard: Trabajos pendientes reales | 🟡 Alta | 3 | — | 3 | — |
 
-**Total estimado: 99 puntos**
+**Total estimado: 113 puntos** (+14 por US-115, US-116 y US-117)
 
 ---
 
@@ -86,6 +89,13 @@ Semana 9
 Semana 10
   └── US-114 Backend: ReportsUseCase + endpoints de métricas + tests
   └── US-114 Frontend: ReportsPage + KPI cards + filtros de período
+  └── US-116 Backend: FindTattooWorksByStudioUseCase + endpoint GET /works + tests
+  └── US-116 Frontend: WorksPage + WorksStatusFilter + hook useWorks + ítem en NAV_ITEMS
+  └── US-116 UX Writing: copy de página de trabajos + empty state
+
+Semana 11
+  └── US-115 Frontend: reemplazar mock clientes en dashboard por useClients real
+  └── US-117 Frontend: sección "Trabajos pendientes" en dashboard usando useWorks
 ```
 
 ---
@@ -112,7 +122,11 @@ US-103 (ruta /agenda en AppLayout) ─────────────► US
 US-103 (ruta /portfolio en AppLayout) ──────────► US-112 (PortfolioPage vive dentro del panel)
 US-103 (ruta /inventario en AppLayout) ─────────► US-113 (InventoryPage vive dentro del panel)
 US-103 (ruta /reportes en AppLayout) ───────────► US-114 (ReportsPage vive dentro del panel)
-US-109 + US-111 (datos reales) ─────────────────► US-114 (Reportes usan datos de turnos y pagos)```
+US-109 + US-111 (datos reales) ─────────────────► US-114 (Reportes usan datos de turnos y pagos)
+US-108 (TattooWork entity + repositorio) ───────► US-116 (FindTattooWorksByStudio usa el mismo repositorio)
+US-103 (ruta /trabajos en AppLayout) ───────────► US-116 (WorksPage vive dentro del panel)
+US-104 (dashboard structure) + US-116 (endpoint works) ─► US-117 (sección dashboard trabajos pendientes)
+US-107 (useClients hook) + US-104 (dashboard) ──► US-115 (reemplaza mock clientes en dashboard)```
 
 ---
 

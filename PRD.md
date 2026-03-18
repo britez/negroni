@@ -1,10 +1,10 @@
 # PRD — Negroni
 
 > **Producto:** Negroni — ERP SaaS para estudios de tatuaje
-> **Versión:** 0.2.0-draft
+> **Versión:** 0.3.0-draft
 > **Status:** Draft
 > **Fecha:** 2026-03-16
-> **Última actualización:** 2026-03-18
+> **Última actualización:** 2026-03-18 — agregado feature: Gestión de Trabajos Potenciales (vista global + dashboard)
 > **Autor:** [PENDIENTE]
 > **Squad:** [PENDIENTE]
 > **Jira Epic:** [PENDIENTE]
@@ -188,6 +188,7 @@ Las marcas de confianza indican el origen: **[INFERIDO]** = evidencia directa en
 | R-TW-03 | El sistema MUST auto-asignar al artista creador cuando éste registra un deal sin especificar `artistId`. | [INFERIDO] |
 | R-TW-04 | El sistema MUST soportar el ciclo de vida completo: `draft → quoted → scheduled → in_progress → completed / cancelled`. | [INFERIDO] |
 | R-TW-05 | El sistema SHOULD permitir adjuntar imágenes de referencia a un TattooWork. | [ASUMIDO] — diferido a Fase 3 |
+| R-TW-06 | El sistema MUST proveer un endpoint que liste todos los TattooWorks del estudio, sin filtrar por cliente, con soporte de filtro opcional por `status`. El Founder ve todos; el Artista ve solo los que tiene asignados. | [NUEVO] — US-116 |
 
 ---
 
@@ -242,6 +243,7 @@ Las marcas de confianza indican el origen: **[INFERIDO]** = evidencia directa en
 | R-REP-01 | El sistema MUST proveer un dashboard con KPIs del estudio. | [INFERIDO] |
 | R-REP-02 | El sistema MUST incluir en los reportes MVP: cantidad de artistas activos, cantidad de estudios y volumen de transacciones. | [INFERIDO] — scope cerrado por PO |
 | R-REP-03 | El dashboard MUST mostrar los últimos 3 clientes registrados en el estudio, ordenados por fecha de alta descendente, usando datos reales (no mock). Si no hay clientes, MUST mostrar empty state con CTA para registrar el primero. | [NUEVO] — US-115 |
+| R-REP-04 | El dashboard MUST mostrar una sección "Trabajos pendientes" con los últimos 5 TattooWorks en estado `draft` o `quoted`, ordenados por `createdAt DESC`, usando datos reales. Si no hay trabajos pendientes, MUST mostrar empty state con CTA para registrar el primero desde la ficha de un cliente. | [NUEVO] — US-117 |
 
 ---
 
@@ -374,6 +376,8 @@ Cada módulo del §4 es un candidato para una SDD. Orden recomendado por depende
 /sdd-new inventario              → §INV — Inventario de Insumos
 /sdd-new dashboard-reportes      → §REP — Reportes y Dashboard
 /sdd-new agenda-disponibilidad   → §APT — Agenda de turnos disponibles (US suelta, Épica 5)
+/sdd-new tattoowork-vista-global → §TW — Vista global de trabajos + sección en menú (US-116)
+/sdd-new dashboard-trabajos-pendientes → §REP — Dashboard: trabajos pendientes reales (US-117)
 ```
 
 ### Épica 5 — Agenda de Disponibilidad del Estudio
@@ -395,6 +399,59 @@ Cada módulo del §4 es un candidato para una SDD. Orden recomendado por depende
 
 **Open Question relacionada:**
 > OQ-09 — ¿La duración por defecto del bloque de turno es configurable por el Founder o fija por el sistema? Estado: ABIERTA — a resolver en diseño técnico de Épica 5.
+
+---
+
+### US-116 — Vista global de Trabajos (sección "Trabajos" en el menú)
+<!-- AGREGADO en v0.3.0-draft — 2026-03-18 -->
+
+**Módulo:** TW — TattooWork · REP — Navegación
+**Alcance:** Backend (endpoint nuevo) + Frontend (nueva página + ítem de navegación).
+**Depende de:** US-108 (entidad TattooWork y endpoint por cliente ya existentes).
+
+**Historia:**
+Como Founder del estudio,
+quiero tener una sección "Trabajos" en el menú de navegación con el listado global de todos los deals del estudio,
+para tener visibilidad del pipeline completo sin tener que entrar a la ficha de cada cliente.
+
+**Criterios de aceptación:**
+- ✓ El sidebar incluye el ítem "Trabajos" con ruta `/trabajos`, habilitado (no "Próximamente").
+- ✓ La página `/trabajos` lista todos los TattooWorks del estudio con: nombre del cliente, descripción (truncada), status badge, artista asignado, fecha de alta.
+- ✓ Se puede filtrar la lista por status (todos / solo `draft` / solo `quoted` / completados).
+- ✓ El Founder ve todos los trabajos del estudio; el Artista ve solo los que tiene asignados.
+- ✓ Cada fila tiene link a la ficha del cliente (`/clientes/:id`) para acceso rápido.
+- ✓ Si no hay trabajos, se muestra empty state con CTA "Registrar el primer trabajo" que navega a `/clientes`.
+- ✓ El endpoint `GET /studios/:studioId/works` soporta query param `?status=draft` para filtrar.
+
+**Requisito origen:** R-TW-06
+**Comando SDD:** `/sdd-new tattoowork-vista-global`
+**Estimación orientativa:** M (BE: 3 · FE: 4 · UX: 1)
+
+---
+
+### US-117 — Dashboard: Trabajos pendientes con datos reales
+<!-- AGREGADO en v0.3.0-draft — 2026-03-18 -->
+
+**Módulo:** REP — Dashboard
+**Alcance:** Solo Frontend — consume el endpoint nuevo de US-116.
+**Depende de:** US-116 (endpoint `GET /studios/:studioId/works` disponible), US-104 (estructura del dashboard).
+
+**Historia:**
+Como Founder del estudio,
+quiero ver una sección "Trabajos pendientes" en el dashboard con los deals activos del estudio,
+para tener visibilidad inmediata del pipeline de trabajo al entrar al panel.
+
+**Criterios de aceptación:**
+- ✓ El dashboard muestra una sección "Trabajos pendientes" con hasta 5 TattooWorks en estado `draft` o `quoted`, ordenados por `createdAt DESC`.
+- ✓ Cada ítem muestra: nombre del cliente, descripción (truncada a 1 línea), `TattooWorkStatusBadge`, artista asignado (si existe).
+- ✓ Si no hay trabajos pendientes, se muestra un empty state: "No hay trabajos pendientes." + CTA "Ver todos los clientes" que navega a `/clientes`.
+- ✓ Link al pie: "Ver todos los trabajos →" que navega a `/trabajos`.
+- ✓ Mientras se cargan los datos, se muestra skeleton de 3 filas.
+- ✓ Los datos son reales (no mock) — consume `GET /studios/:studioId/works?status=draft`.
+
+**Requisito origen:** R-REP-04
+**Comando SDD:** `/sdd-new dashboard-trabajos-pendientes`
+**Estimación orientativa:** S (FE: 3)
 
 ---
 

@@ -8,6 +8,7 @@ import { RegisterPage } from '@/pages/register-page'
 import { AppLayout } from '@/pages/app-layout'
 import { DashboardPage } from '@/pages/dashboard'
 import { ClientsPage } from '@/pages/clients-page'
+import { ClientDetailPage } from '@/pages/client-detail-page'
 import { TermsPage } from '@/pages/terms-page'
 import { PrivacyPage } from '@/pages/privacy-page'
 import { useAuth } from '@/features/auth/hooks/use-auth'
@@ -68,6 +69,7 @@ const router = createBrowserRouter([
                 children: [
                   { path: '/dashboard', element: <DashboardPage /> },
                   { path: '/clientes', element: <ClientsPage /> },
+                  { path: '/clientes/:id', element: <ClientDetailPage /> },
                   // future modules added here (Fase 2+)
                 ],
               },

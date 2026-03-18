@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom'
 import { UserAvatar } from '@/components/shared/user-avatar'
 import { LinkedAccountBadge } from './linked-account-badge'
 import type { Client } from '@/types/client'
@@ -22,11 +23,14 @@ function formatDate(iso: string): string {
 
 export function ClientCard({ client }: ClientCardProps) {
   const { fullName, email, phone, tags, linkedUserId, createdAt } = client
+  const navigate = useNavigate()
 
   return (
     <article
-      className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 flex flex-col gap-3 hover:border-zinc-700 transition-colors"
+      className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 flex flex-col gap-3 hover:border-zinc-700 transition-colors cursor-pointer"
       aria-label={`Cliente: ${fullName}`}
+      onClick={() => navigate(`/clientes/${client.id}`)}
+      role="article"
     >
       {/* Header: avatar + name */}
       <div className="flex items-start gap-3">

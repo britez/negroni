@@ -163,7 +163,27 @@ describe('ClientDetailPage', () => {
 
     renderWithProviders(<ClientDetailPage />)
 
-    expect(screen.getByText('Valentina Gómez')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Valentina Gómez' })).toBeInTheDocument()
+  })
+
+  it('renders the page description', () => {
+    mockUseClientDetail(MOCK_CLIENT)
+    mockUseTattooWorks([])
+
+    renderWithProviders(<ClientDetailPage />)
+
+    expect(screen.getByText('Historial de trabajos y datos del cliente.')).toBeInTheDocument()
+  })
+
+  it('renders "Volver" link pointing to /clientes', () => {
+    mockUseClientDetail(MOCK_CLIENT)
+    mockUseTattooWorks([])
+
+    renderWithProviders(<ClientDetailPage />)
+
+    const link = screen.getByRole('link', { name: /Volver a clientes/i })
+    expect(link).toBeInTheDocument()
+    expect(link).toHaveAttribute('href', '/clientes')
   })
 
   it('renders Spinner when client is loading', () => {

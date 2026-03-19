@@ -28,14 +28,9 @@ vi.mock('@/features/clients/hooks/use-tattoo-works', () => ({
   useTattooWorks: vi.fn(),
 }))
 
-vi.mock('@/features/clients/hooks/use-create-tattoo-work', () => ({
-  useCreateTattooWork: vi.fn(),
-}))
-
 import * as useAuthModule from '@/features/auth/hooks/use-auth'
 import * as useClientDetailModule from '@/features/clients/hooks/use-client-detail'
 import * as useTattooWorksModule from '@/features/clients/hooks/use-tattoo-works'
-import * as useCreateTattooWorkModule from '@/features/clients/hooks/use-create-tattoo-work'
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 
@@ -125,21 +120,12 @@ function mockUseTattooWorks(works: TattooWork[] = [], isLoading = false) {
   } as ReturnType<typeof useTattooWorksModule.useTattooWorks>)
 }
 
-function mockUseCreateTattooWork() {
-  vi.mocked(useCreateTattooWorkModule.useCreateTattooWork).mockReturnValue({
-    mutate: vi.fn(),
-    isPending: false,
-    error: null,
-  })
-}
-
 // ─── Tests ────────────────────────────────────────────────────────────────────
 
 describe('ClientDetailPage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mockUseAuth()
-    mockUseCreateTattooWork()
   })
 
   // TC UI-12
@@ -187,5 +173,25 @@ describe('ClientDetailPage', () => {
     renderWithProviders(<ClientDetailPage />)
 
     expect(screen.getByRole('status', { name: 'Cargando' })).toBeInTheDocument()
+  })
+
+  it('renders "Nuevo trabajo" link pointing to the create page', () => {
+    mockUseClientDetail(MOCK_CLIENT)
+    mockUseTattooWorks([])
+
+    renderWithProviders(<ClientDetailPage />)
+
+    const link = screen.getByRole('link', { name: /Nuevo trabajo/i })
+    expect(link).toBeInTheDocument()
+    expect(link).toHaveAttribute('href', '/clientes/client-uuid-1/trabajos/nuevo')
+  })
+
+  it('does not render a modal dialog', () => {
+    mockUseClientDetail(MOCK_CLIENT)
+    mockUseTattooWorks([])
+
+    renderWithProviders(<ClientDetailPage />)
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })

@@ -1,33 +1,21 @@
-import { describe, it, expect, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { describe, it, expect } from 'vitest'
+import { screen } from '@testing-library/react'
+import { renderWithProviders } from '@/test/render-with-providers'
 import { TattooWorksEmptyState } from './tattoo-works-empty-state'
 
 // TC UI-9
 describe('TattooWorksEmptyState', () => {
   it('renders the empty state message', () => {
-    render(<TattooWorksEmptyState onRegister={vi.fn()} />)
+    renderWithProviders(<TattooWorksEmptyState clientId="client-1" />)
     expect(
       screen.getByText('Este cliente todavía no tiene trabajos registrados'),
     ).toBeInTheDocument()
   })
 
-  it('renders the CTA button', () => {
-    render(<TattooWorksEmptyState onRegister={vi.fn()} />)
-    expect(
-      screen.getByRole('button', { name: 'Registrar el primer trabajo' }),
-    ).toBeInTheDocument()
-  })
-
-  it('calls onRegister once when CTA is clicked', async () => {
-    const onRegister = vi.fn()
-    const user = userEvent.setup()
-    render(<TattooWorksEmptyState onRegister={onRegister} />)
-
-    await user.click(
-      screen.getByRole('button', { name: 'Registrar el primer trabajo' }),
-    )
-
-    expect(onRegister).toHaveBeenCalledTimes(1)
+  it('renders the CTA link pointing to the new work page', () => {
+    renderWithProviders(<TattooWorksEmptyState clientId="client-1" />)
+    const link = screen.getByRole('link', { name: 'Registrar el primer trabajo' })
+    expect(link).toBeInTheDocument()
+    expect(link).toHaveAttribute('href', '/clientes/client-1/trabajos/nuevo')
   })
 })

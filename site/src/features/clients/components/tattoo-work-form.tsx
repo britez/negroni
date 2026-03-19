@@ -12,6 +12,7 @@ export interface TattooWorkFormProps {
   onSubmit: (values: CreateTattooWorkFormValues) => void
   onCancel: () => void
   showArtistSelector?: boolean
+  layout?: 'single' | 'two-column'
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -35,6 +36,7 @@ export function TattooWorkForm({
   onSubmit,
   onCancel,
   showArtistSelector = false,
+  layout = 'single',
 }: TattooWorkFormProps) {
   const {
     register,
@@ -53,15 +55,21 @@ export function TattooWorkForm({
     },
   })
 
+  const isTwoColumn = layout === 'two-column'
+  const gridClass = isTwoColumn
+    ? 'grid grid-cols-1 md:grid-cols-2 gap-6'
+    : 'flex flex-col gap-5'
+  const fullWidthClass = isTwoColumn ? 'md:col-span-2' : ''
+
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
       aria-label="Formulario de trabajo"
     >
-      <div className="flex flex-col gap-5">
+      <div className={gridClass}>
         {/* Header */}
-        <div>
+        <div className={fullWidthClass}>
           <h2 className="text-base font-semibold text-white">
             Registrar trabajo
           </h2>
@@ -71,8 +79,8 @@ export function TattooWorkForm({
           </p>
         </div>
 
-        {/* description */}
-        <div className="flex flex-col gap-1">
+        {/* description — full width para facilitar escritura */}
+        <div className={`flex flex-col gap-1 ${fullWidthClass}`}>
           <label
             htmlFor="description"
             className="text-sm font-medium text-zinc-200"
@@ -95,7 +103,7 @@ export function TattooWorkForm({
           )}
         </div>
 
-        {/* bodyArea */}
+        {/* bodyArea — col izquierda */}
         <div className="flex flex-col gap-1">
           <label
             htmlFor="bodyArea"
@@ -113,30 +121,7 @@ export function TattooWorkForm({
           />
         </div>
 
-        {/* style */}
-        <div className="flex flex-col gap-1">
-          <label
-            htmlFor="style"
-            className="text-sm font-medium text-zinc-200"
-          >
-            Estilo (opcional)
-          </label>
-          <select
-            id="style"
-            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-white outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 disabled:opacity-50"
-            disabled={isPending}
-            {...register('style')}
-          >
-            <option value="">Sin especificar</option>
-            {TATTOO_STYLE_VALUES.map((s) => (
-              <option key={s} value={s}>
-                {STYLE_LABELS[s] ?? s}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {/* estimatedSessions */}
+        {/* estimatedSessions — col derecha */}
         <div className="flex flex-col gap-1">
           <label
             htmlFor="estimatedSessions"
@@ -161,7 +146,30 @@ export function TattooWorkForm({
           )}
         </div>
 
-        {/* estimatedBudget */}
+        {/* style — col izquierda */}
+        <div className="flex flex-col gap-1">
+          <label
+            htmlFor="style"
+            className="text-sm font-medium text-zinc-200"
+          >
+            Estilo (opcional)
+          </label>
+          <select
+            id="style"
+            className="w-full rounded-lg border border-zinc-700 bg-zinc-800 px-3 py-2 text-sm text-white outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 disabled:opacity-50"
+            disabled={isPending}
+            {...register('style')}
+          >
+            <option value="">Sin especificar</option>
+            {TATTOO_STYLE_VALUES.map((s) => (
+              <option key={s} value={s}>
+                {STYLE_LABELS[s] ?? s}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* estimatedBudget — col derecha */}
         <div className="flex flex-col gap-1">
           <label
             htmlFor="estimatedBudget"
@@ -185,7 +193,7 @@ export function TattooWorkForm({
           )}
         </div>
 
-        {/* artistId — solo visible para founders y admins */}
+        {/* artistId — col izquierda, solo visible para founders y admins */}
         {showArtistSelector && (
           <div className="flex flex-col gap-1">
             <label
@@ -210,7 +218,7 @@ export function TattooWorkForm({
           </div>
         )}
 
-        {/* notes */}
+        {/* notes — col derecha (o siguiente columna disponible) */}
         <div className="flex flex-col gap-1">
           <label
             htmlFor="notes"
@@ -233,13 +241,13 @@ export function TattooWorkForm({
 
         {/* Generic server error */}
         {apiError?.type === 'server' && (
-          <p role="alert" className="text-xs text-red-400 text-center">
+          <p role="alert" className={`text-xs text-red-400 text-center ${fullWidthClass}`}>
             {apiError.message}
           </p>
         )}
 
         {/* Actions */}
-        <div className="flex justify-end gap-3 pt-1">
+        <div className={`flex justify-end gap-3 pt-1 ${fullWidthClass}`}>
           <button
             type="button"
             onClick={onCancel}

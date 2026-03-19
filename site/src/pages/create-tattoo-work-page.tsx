@@ -40,9 +40,9 @@ export function CreateTattooWorkPage() {
   }
 
   return (
-    <div className="flex flex-col min-h-full">
+    <div className="flex flex-col h-screen">
       {/* Header */}
-      <header className="flex items-center gap-4 px-6 py-4 border-b border-zinc-800">
+      <header className="sticky top-0 z-10 flex items-center gap-4 px-6 py-4 border-b border-zinc-800 bg-zinc-900">
         <Link
           to={`/clientes/${id}`}
           aria-label="Volver al cliente"
@@ -66,17 +66,20 @@ export function CreateTattooWorkPage() {
       </header>
 
       {/* Content */}
-      <div className="flex flex-1 justify-center px-6 py-8 md:py-12">
-        <div className="w-full max-w-lg">
-          <TattooWorkForm
-            isPending={isPending}
-            apiError={error as CreateTattooWorkApiError | null}
-            onSubmit={handleSubmit}
-            onCancel={() => navigate(`/clientes/${id}`)}
-            showArtistSelector={showArtistSelector}
-          />
+      <main className="flex-1 overflow-y-auto">
+        <div className="flex justify-center px-6 py-8 md:py-12">
+          <div className="w-full max-w-3xl">
+            <TattooWorkForm
+              isPending={isPending}
+              apiError={error as CreateTattooWorkApiError | null}
+              onSubmit={handleSubmit}
+              onCancel={() => navigate(`/clientes/${id}`)}
+              showArtistSelector={showArtistSelector}
+              layout="two-column"
+            />
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   )
 }

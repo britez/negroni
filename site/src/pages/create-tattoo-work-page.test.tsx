@@ -109,4 +109,20 @@ describe('CreateTattooWorkPage', () => {
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
+
+  it('has a sticky header element', () => {
+    const { container } = renderWithProviders(<CreateTattooWorkPage />)
+
+    const header = container.querySelector('header')
+    expect(header).toBeInTheDocument()
+    expect(header?.className).toContain('sticky')
+  })
+
+  it('has a scrollable main content area', () => {
+    const { container } = renderWithProviders(<CreateTattooWorkPage />)
+
+    const main = container.querySelector('main')
+    expect(main).toBeInTheDocument()
+    expect(main?.className).toContain('overflow-y-auto')
+  })
 })

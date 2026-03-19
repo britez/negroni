@@ -42,7 +42,7 @@ export function CreateTattooWorkPage() {
   return (
     <div className="flex flex-col h-screen">
       {/* Header */}
-      <header className="sticky top-0 z-10 flex items-center gap-4 px-6 py-4 border-b border-zinc-800 bg-zinc-900">
+      <header className="sticky top-0 z-10 px-6 py-4 border-b border-zinc-800 bg-zinc-900">
         <Link
           to={`/clientes/${id}`}
           aria-label="Volver al cliente"
@@ -63,6 +63,12 @@ export function CreateTattooWorkPage() {
           </svg>
           Volver
         </Link>
+        <div className="mt-3">
+          <h1 className="text-xl font-semibold text-white">Registrar trabajo</h1>
+          <p className="text-sm text-zinc-400 mt-1">
+            Capturá la idea del cliente antes de que se enfríe. Podés completar los detalles después.
+          </p>
+        </div>
       </header>
 
       {/* Content */}

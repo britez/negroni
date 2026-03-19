@@ -110,6 +110,21 @@ describe('CreateTattooWorkPage', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
+  it('renders the page title', () => {
+    renderWithProviders(<CreateTattooWorkPage />)
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Registrar trabajo' }),
+    ).toBeInTheDocument()
+  })
+
+  it('renders the page description in the header', () => {
+    const { container } = renderWithProviders(<CreateTattooWorkPage />)
+
+    const header = container.querySelector('header')!
+    expect(header.textContent).toMatch(/Capturá la idea del cliente antes de que se enfríe/)
+  })
+
   it('has a sticky header element', () => {
     const { container } = renderWithProviders(<CreateTattooWorkPage />)
 

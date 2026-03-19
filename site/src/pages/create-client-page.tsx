@@ -33,7 +33,7 @@ export function CreateClientPage() {
   return (
     <div className="flex flex-col h-screen">
       {/* Header */}
-      <header className="sticky top-0 z-10 flex items-center gap-4 px-6 py-4 border-b border-zinc-800 bg-zinc-900">
+      <header className="sticky top-0 z-10 px-6 py-4 border-b border-zinc-800 bg-zinc-900">
         <Link
           to="/clientes"
           aria-label="Volver a clientes"
@@ -54,6 +54,12 @@ export function CreateClientPage() {
           </svg>
           Volver
         </Link>
+        <div className="mt-3">
+          <h1 className="text-xl font-semibold text-white">Registrar cliente</h1>
+          <p className="text-sm text-zinc-400 mt-1">
+            Sumá un nuevo cliente al estudio. Completá lo que tenés ahora y ampliá el perfil después.
+          </p>
+        </div>
       </header>
 
       {/* Content */}

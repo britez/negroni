@@ -112,6 +112,22 @@ describe('CreateClientPage', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
+  it('renders the page title', () => {
+    renderWithProviders(<CreateClientPage />)
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Registrar cliente' }),
+    ).toBeInTheDocument()
+  })
+
+  it('renders the page description', () => {
+    renderWithProviders(<CreateClientPage />)
+
+    expect(
+      screen.getByText(/Sumá un nuevo cliente al estudio/),
+    ).toBeInTheDocument()
+  })
+
   it('has a sticky header element', () => {
     const { container } = renderWithProviders(<CreateClientPage />)
 

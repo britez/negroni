@@ -9,6 +9,7 @@ import { AppLayout } from '@/pages/app-layout'
 import { DashboardPage } from '@/pages/dashboard'
 import { ClientsPage } from '@/pages/clients-page'
 import { ClientDetailPage } from '@/pages/client-detail-page'
+import { CreateClientPage } from '@/pages/create-client-page'
 import { CreateTattooWorkPage } from '@/pages/create-tattoo-work-page'
 import { TermsPage } from '@/pages/terms-page'
 import { PrivacyPage } from '@/pages/privacy-page'
@@ -70,6 +71,7 @@ const router = createBrowserRouter([
                 children: [
                   { path: '/dashboard', element: <DashboardPage /> },
                   { path: '/clientes', element: <ClientsPage /> },
+                  { path: '/clientes/nuevo', element: <CreateClientPage /> },
                   { path: '/clientes/:id', element: <ClientDetailPage /> },
                   { path: '/clientes/:id/trabajos/nuevo', element: <CreateTattooWorkPage /> },
                   // future modules added here (Fase 2+)

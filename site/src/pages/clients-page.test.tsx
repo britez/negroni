@@ -1,11 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithProviders } from '@/test/render-with-providers'
 import { ClientsPage } from './clients-page'
 import * as useAuthModule from '@/features/auth/hooks/use-auth'
 import * as useClientsModule from '@/features/clients/hooks/use-clients'
-import * as useCreateClientModule from '@/features/clients/hooks/use-create-client'
 import type { AuthUser } from '@/types/auth'
 import type { Client } from '@/types/client'
 
@@ -54,10 +53,6 @@ vi.mock('@/features/clients/hooks/use-clients', () => ({
   useClients: vi.fn(),
 }))
 
-vi.mock('@/features/clients/hooks/use-create-client', () => ({
-  useCreateClient: vi.fn(),
-}))
-
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function mockUseAuth(user: AuthUser | null = MOCK_USER) {
@@ -99,15 +94,6 @@ function mockUseClients(overrides: Partial<ReturnType<typeof useClientsModule.us
   } as ReturnType<typeof useClientsModule.useClients>)
 }
 
-function mockUseCreateClient(overrides: Partial<ReturnType<typeof useCreateClientModule.useCreateClient>> = {}) {
-  vi.mocked(useCreateClientModule.useCreateClient).mockReturnValue({
-    mutate: vi.fn(),
-    isPending: false,
-    error: null,
-    ...overrides,
-  } as ReturnType<typeof useCreateClientModule.useCreateClient>)
-}
-
 // ─── Tests ────────────────────────────────────────────────────────────────────
 
 describe('ClientsPage', () => {
@@ -115,7 +101,6 @@ describe('ClientsPage', () => {
     vi.clearAllMocks()
     mockUseAuth()
     mockUseClients()
-    mockUseCreateClient()
   })
 
   describe('page header', () => {
@@ -124,11 +109,11 @@ describe('ClientsPage', () => {
       expect(screen.getByRole('heading', { name: 'Clientes' })).toBeInTheDocument()
     })
 
-    it('renders "Registrar cliente" button', () => {
+    it('renders "Registrar cliente" link to /clientes/nuevo', () => {
       renderWithProviders(<ClientsPage />)
-      expect(
-        screen.getByRole('button', { name: /Registrar cliente/ }),
-      ).toBeInTheDocument()
+      const link = screen.getByRole('link', { name: /Registrar cliente/ })
+      expect(link).toBeInTheDocument()
+      expect(link).toHaveAttribute('href', '/clientes/nuevo')
     })
   })
 
@@ -170,51 +155,10 @@ describe('ClientsPage', () => {
     })
   })
 
-  describe('modal', () => {
-    it('does not render modal initially', () => {
+  describe('navigation', () => {
+    it('does not render any modal dialog', () => {
       renderWithProviders(<ClientsPage />)
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    })
-
-    it('opens the modal when "Registrar cliente" button is clicked', async () => {
-      const user = userEvent.setup()
-      renderWithProviders(<ClientsPage />)
-      await user.click(screen.getByRole('button', { name: /Registrar cliente/ }))
-      expect(screen.getByRole('dialog', { name: 'Registrar cliente' })).toBeInTheDocument()
-    })
-
-    it('shows the modal title "Registrar cliente"', async () => {
-      const user = userEvent.setup()
-      renderWithProviders(<ClientsPage />)
-      await user.click(screen.getByRole('button', { name: /Registrar cliente/ }))
-      expect(screen.getByRole('heading', { name: 'Registrar cliente' })).toBeInTheDocument()
-    })
-
-    it('closes the modal when the backdrop is clicked', async () => {
-      const user = userEvent.setup()
-      renderWithProviders(<ClientsPage />)
-      await user.click(screen.getByRole('button', { name: /Registrar cliente/ }))
-      expect(screen.getByRole('dialog')).toBeInTheDocument()
-      // Click the close button
-      await user.click(screen.getByRole('button', { name: 'Cerrar modal' }))
-      await waitFor(() =>
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
-      )
-    })
-
-    it('opens the modal from the empty state CTA', async () => {
-      mockUseClients({ filteredClients: [], data: [] })
-      const user = userEvent.setup()
-      renderWithProviders(<ClientsPage />)
-      await user.click(screen.getByRole('button', { name: 'Registrar el primer cliente' }))
-      expect(screen.getByRole('dialog', { name: 'Registrar cliente' })).toBeInTheDocument()
-    })
-  })
-
-  describe('success toast', () => {
-    it('does not show success toast initially', () => {
-      renderWithProviders(<ClientsPage />)
-      expect(screen.queryByRole('status')).not.toBeInTheDocument()
     })
   })
 })

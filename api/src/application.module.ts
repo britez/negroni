@@ -18,6 +18,9 @@ import { ValidatePasswordUseCase } from './application/users/use-cases/validate-
 import { CreateStudioUseCase } from './application/studios/use-cases/create-studio.use-case';
 import { FindStudiosForUserUseCase } from './application/studios/use-cases/find-studios-for-user.use-case';
 import { FindStudioByIdUseCase } from './application/studios/use-cases/find-studio-by-id.use-case';
+import { UpsertStudioAvailabilityUseCase } from './application/studios/use-cases/upsert-studio-availability.use-case';
+import { GetStudioAvailabilityUseCase } from './application/studios/use-cases/get-studio-availability.use-case';
+import { GetAvailableBlocksUseCase } from './application/studios/use-cases/get-available-blocks.use-case';
 
 // ── Use Cases — Appointments ────────────────────────────────────────────────
 import { CreateAppointmentUseCase } from './application/appointments/use-cases/create-appointment.use-case';
@@ -76,6 +79,9 @@ const USE_CASES = [
   CreateStudioUseCase,
   FindStudiosForUserUseCase,
   FindStudioByIdUseCase,
+  UpsertStudioAvailabilityUseCase,
+  GetStudioAvailabilityUseCase,
+  GetAvailableBlocksUseCase,
   // Appointments
   CreateAppointmentUseCase,
   FindAppointmentsByStudioUseCase,

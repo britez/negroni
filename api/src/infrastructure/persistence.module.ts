@@ -12,6 +12,7 @@ import { PaymentOrmEntity } from './billing/persistence/entities/payment-orm.ent
 import { PortfolioItemOrmEntity } from './portfolio/persistence/entities/portfolio-item-orm.entity';
 import { InventoryItemOrmEntity } from './inventory/persistence/entities/inventory-item-orm.entity';
 import { TattooWorkOrmEntity } from './tattoo-works/persistence/entities/tattoo-work-orm.entity';
+import { StudioAvailabilityOrmEntity } from './studios/persistence/entities/studio-availability-orm.entity';
 
 // ── Repository Ports (tokens) ───────────────────────────────────────────────
 import { USER_REPOSITORY } from '../domain/users/user.repository.port';
@@ -26,6 +27,7 @@ import { PAYMENT_REPOSITORY } from '../domain/billing/payment.repository.port';
 import { PORTFOLIO_ITEM_REPOSITORY } from '../domain/portfolio/portfolio-item.repository.port';
 import { INVENTORY_ITEM_REPOSITORY } from '../domain/inventory/inventory-item.repository.port';
 import { TATTOO_WORK_REPOSITORY } from '../domain/tattoo-works/tattoo-work.repository.port';
+import { STUDIO_AVAILABILITY_REPOSITORY } from '../domain/studios/studio-availability.repository.port';
 
 // ── Repository Implementations ──────────────────────────────────────────────
 import { MikroOrmUserRepository } from './users/persistence/mikroorm-user.repository';
@@ -40,6 +42,7 @@ import { MikroOrmPaymentRepository } from './billing/persistence/mikroorm-paymen
 import { MikroOrmPortfolioItemRepository } from './portfolio/persistence/mikroorm-portfolio-item.repository';
 import { MikroOrmInventoryItemRepository } from './inventory/persistence/mikroorm-inventory-item.repository';
 import { MikroOrmTattooWorkRepository } from './tattoo-works/persistence/mikroorm-tattoo-work.repository';
+import { MikroOrmStudioAvailabilityRepository } from './studios/persistence/mikroorm-studio-availability.repository';
 
 /**
  * PersistenceModule — sublayer of infrastructure
@@ -60,6 +63,7 @@ import { MikroOrmTattooWorkRepository } from './tattoo-works/persistence/mikroor
       PortfolioItemOrmEntity,
       InventoryItemOrmEntity,
       TattooWorkOrmEntity,
+      StudioAvailabilityOrmEntity,
     ]),
   ],
   providers: [
@@ -88,6 +92,10 @@ import { MikroOrmTattooWorkRepository } from './tattoo-works/persistence/mikroor
       provide: TATTOO_WORK_REPOSITORY,
       useClass: MikroOrmTattooWorkRepository,
     },
+    {
+      provide: STUDIO_AVAILABILITY_REPOSITORY,
+      useClass: MikroOrmStudioAvailabilityRepository,
+    },
   ],
   exports: [
     USER_REPOSITORY,
@@ -100,6 +108,7 @@ import { MikroOrmTattooWorkRepository } from './tattoo-works/persistence/mikroor
     PORTFOLIO_ITEM_REPOSITORY,
     INVENTORY_ITEM_REPOSITORY,
     TATTOO_WORK_REPOSITORY,
+    STUDIO_AVAILABILITY_REPOSITORY,
   ],
 })
 export class PersistenceModule {}

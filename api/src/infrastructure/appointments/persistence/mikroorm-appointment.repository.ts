@@ -19,6 +19,16 @@ export class MikroOrmAppointmentRepository implements IAppointmentRepository {
     return orms.map(AppointmentMapper.toDomain);
   }
 
+  async findByStudioAndDate(studioId: string, date: string): Promise<Appointment[]> {
+    const startOfDay = new Date(date + 'T00:00:00.000Z');
+    const endOfDay = new Date(date + 'T23:59:59.999Z');
+    const orms = await this.em.find(AppointmentOrmEntity, {
+      studioId,
+      scheduledAt: { $gte: startOfDay, $lte: endOfDay },
+    });
+    return orms.map(AppointmentMapper.toDomain);
+  }
+
   async findByArtist(artistId: string): Promise<Appointment[]> {
     const orms = await this.em.find(AppointmentOrmEntity, { artistId });
     return orms.map(AppointmentMapper.toDomain);

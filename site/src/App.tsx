@@ -11,6 +11,7 @@ import { ClientsPage } from '@/pages/clients-page'
 import { ClientDetailPage } from '@/pages/client-detail-page'
 import { CreateClientPage } from '@/pages/create-client-page'
 import { CreateTattooWorkPage } from '@/pages/create-tattoo-work-page'
+import { ConfiguracionPage } from '@/pages/configuracion-page'
 import { TermsPage } from '@/pages/terms-page'
 import { PrivacyPage } from '@/pages/privacy-page'
 import { useAuth } from '@/features/auth/hooks/use-auth'
@@ -74,6 +75,7 @@ const router = createBrowserRouter([
                   { path: '/clientes/nuevo', element: <CreateClientPage /> },
                   { path: '/clientes/:id', element: <ClientDetailPage /> },
                   { path: '/clientes/:id/trabajos/nuevo', element: <CreateTattooWorkPage /> },
+                  { path: '/configuracion', element: <ConfiguracionPage /> },
                   // future modules added here (Fase 2+)
                 ],
               },

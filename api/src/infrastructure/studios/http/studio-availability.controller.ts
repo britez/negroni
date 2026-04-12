@@ -32,7 +32,8 @@ export class StudioAvailabilityController {
   @Get()
   async getAvailability(@Param('studioId') studioId: string) {
     const availability = await this.getStudioAvailabilityUseCase.execute({ studioId });
-    return { data: availability ?? null };
+    // Devolver directamente - no doble wrapper
+    return availability ?? null;
   }
 
   @ApiOperation({ summary: 'Upsert studio availability configuration' })
@@ -48,7 +49,8 @@ export class StudioAvailabilityController {
       schedule: dto.schedule,
       defaultBlockMin: dto.defaultBlockMin as 15 | 30 | 60 | 90 | 120,
     });
-    return { data: availability };
+    // Devolver directamente - no doble wrapper
+    return availability;
   }
 
   @ApiOperation({ summary: 'Get available time blocks for a date' })
@@ -65,6 +67,7 @@ export class StudioAvailabilityController {
     }
 
     const result = await this.getAvailableBlocksUseCase.execute({ studioId, date });
-    return { data: result };
+    // Sin wrapper - devolver directamente
+    return result;
   }
 }

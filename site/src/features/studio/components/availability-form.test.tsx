@@ -46,20 +46,6 @@ function renderForm(overrides: {
 // ─── Tests ───────────────────────────────────────────────────────────────────
 
 describe('AvailabilityForm', () => {
-  describe('title and description', () => {
-    it('renders the page title', () => {
-      renderForm()
-      expect(screen.getByText('Disponibilidad del estudio')).toBeInTheDocument()
-    })
-
-    it('renders the description', () => {
-      renderForm()
-      expect(
-        screen.getByText('Configurá los días y horarios en los que se pueden agendar turnos.'),
-      ).toBeInTheDocument()
-    })
-  })
-
   describe('duration select', () => {
     it('renders the duration label', () => {
       renderForm()

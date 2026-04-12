@@ -164,11 +164,11 @@ describe('AppHeader', () => {
       expect(perfil.getAttribute('href')).toBe('/dashboard/perfil')
     })
 
-    it('"Configuración del estudio" link points to /dashboard/configuracion', () => {
+    it('"Configuración del estudio" link points to /configuracion', () => {
       renderHeader()
       fireEvent.click(screen.getByRole('button', { name: /menú de usuario/i }))
       const config = screen.getByRole('menuitem', { name: /configuración del estudio/i })
-      expect(config.getAttribute('href')).toBe('/dashboard/configuracion')
+      expect(config.getAttribute('href')).toBe('/configuracion')
     })
 
     it('closes dropdown when "Mi perfil" is clicked', () => {

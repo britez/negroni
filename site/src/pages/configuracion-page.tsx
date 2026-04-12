@@ -92,7 +92,7 @@ export function ConfiguracionPage() {
           )}
 
           <AvailabilityForm
-            initialValues={data.data ?? null}
+            initialValues={data ?? null}
             isSubmitting={isPending}
             onSubmit={handleSubmit}
           />

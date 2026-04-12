@@ -1,0 +1,15 @@
+change: deal-potencial
+project: negroni
+artifact_store_mode: hybrid
+
+phases:
+  explore:    { status: skipped }
+  proposal:   { status: complete }
+  spec:       { status: complete, artifacts: [specs/backend/spec.md, specs/frontend/spec.md] }
+  design:     { status: complete }
+  tasks:      { status: complete, artifact: tasks.md, engram_id: 21 }
+  apply:      { status: pending }
+  verify:     { status: pending }
+  archive:    { status: pending }
+
+last_updated: "2026-03-18"

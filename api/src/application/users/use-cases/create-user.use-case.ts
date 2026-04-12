@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 import { IUserRepository, USER_REPOSITORY } from '@/domain/users/user.repository.port';
 import { User } from '@/domain/users/user.entity';
 import { UserAlreadyExistsException } from '@/domain/users/user.exceptions';

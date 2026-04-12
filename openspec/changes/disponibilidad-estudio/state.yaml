@@ -1,0 +1,70 @@
+change: disponibilidad-estudio
+historia_id: US-110
+project: negroni
+artifact_store_mode: openspec
+
+be_init:
+  timestamp: "2026-03-19T00:00:00.000Z"
+  stack: nodejs-ts
+  pattern: hexagonal
+  api_style: rest
+  test_runner: jest
+  stack_skill: disponible
+  framework: nestjs
+  orm: mikroorm
+  historia: US-110 — Disponibilidad del Estudio
+  estimacion_be: 5 puntos
+  depende_de: [US-101, US-103]
+  habilita: [US-109]
+
+phases:
+  init:      { status: complete }
+  spec:      { status: complete, artifact: openspec/changes/disponibilidad-estudio/specs/backend/spec.md }
+  design:    { status: complete, artifact: openspec/changes/disponibilidad-estudio/design.md }
+  tasks:     { status: complete, artifact: openspec/changes/disponibilidad-estudio/tasks.md }
+  apply:     { status: complete }
+  verify:    { status: complete }
+  archive:   { status: complete }
+  fe_init:   { status: complete, artifact: openspec/changes/disponibilidad-estudio/fe-init-context.md }
+  fe_spec:   { status: complete, artifact: openspec/changes/disponibilidad-estudio/specs/frontend/spec.md }
+  fe_design: { status: complete, artifact: openspec/changes/disponibilidad-estudio/design-frontend.md }
+  fe_tasks:  { status: complete, artifact: openspec/changes/disponibilidad-estudio/fe-tasks.md }
+  fe_apply:  { status: complete }
+  fe_verify: { status: complete }
+
+fe_init:
+  timestamp: "2026-03-21T00:00:00.000Z"
+  stack: react-ts
+  state_server: react-query
+  form_lib: react-hook-form
+  test_runner: vitest
+  validation_lib: zod
+  stack_skill: no disponible
+  api_contract: source=us-document+orchestrator
+  be_verify_estado: APROBADO (declarado por orquestador)
+
+tests:
+  backend: 23 passing (unit + e2e)
+  frontend: 922 passing (vitest)
+
+archivos_creados:
+  - site/src/types/studio.ts
+  - site/src/features/studio/schemas.ts
+  - site/src/features/studio/hooks/use-studio-availability.ts
+  - site/src/features/studio/hooks/use-upsert-availability.ts
+  - site/src/features/studio/components/availability-day-row.tsx
+  - site/src/features/studio/components/availability-form-skeleton.tsx
+  - site/src/features/studio/components/availability-form.tsx
+  - site/src/features/studio/index.ts
+  - site/src/pages/configuracion-page.tsx
+  - site/src/features/studio/hooks/use-studio-availability.test.tsx
+  - site/src/features/studio/hooks/use-upsert-availability.test.tsx
+  - site/src/features/studio/components/availability-day-row.test.tsx
+  - site/src/features/studio/components/availability-form.test.tsx
+  - site/src/pages/configuracion-page.test.tsx
+
+archivos_modificados:
+  - site/src/App.tsx (ruta /configuracion)
+  - site/src/utils/nav-items.ts (item Configuración)
+
+last_updated: "2026-04-12"

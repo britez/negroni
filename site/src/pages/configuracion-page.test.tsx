@@ -60,7 +60,7 @@ describe('ConfiguracionPage', () => {
   it('renderiza el formulario cuando hay disponibilidad', () => {
     renderWithProviders(<ConfiguracionPage />)
 
-    expect(screen.getByText('Disponibilidad del estudio')).toBeInTheDocument()
+    expect(screen.getByText('Configuración')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Guardar disponibilidad' })).toBeInTheDocument()
   })
 

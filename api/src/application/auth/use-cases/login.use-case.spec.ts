@@ -2,7 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { UnauthorizedException } from '@nestjs/common';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 import { LoginUseCase, LoginInput } from './login.use-case';
 import { USER_REPOSITORY } from '@/domain/users/user.repository.port';
 import { STUDIO_MEMBERSHIP_REPOSITORY } from '@/domain/studios/studio.repository.port';

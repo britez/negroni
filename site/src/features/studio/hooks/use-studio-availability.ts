@@ -11,7 +11,7 @@ export function useStudioAvailability(studioId: string | null | undefined) {
       const r = await api.get<{ data: StudioAvailability }>(
         `/studios/${studioId}/availability`
       )
-      return r.data.data
+      return r.data
     },
     enabled: Boolean(studioId),
     staleTime: 0,

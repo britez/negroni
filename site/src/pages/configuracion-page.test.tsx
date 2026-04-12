@@ -24,7 +24,7 @@ vi.mock('@/features/auth/hooks/use-auth', () => ({
 // Mock simple que funciona con el render
 vi.mock('@/features/studio/hooks/use-studio-availability', () => ({
   useStudioAvailability: () => ({
-    data: null,
+    data: { data: null },
     isLoading: false,
     isError: false,
     isSuccess: true,

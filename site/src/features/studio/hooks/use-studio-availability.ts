@@ -8,10 +8,10 @@ export function useStudioAvailability(studioId: string | null | undefined) {
   return useQuery({
     queryKey: ['studio-availability', studioId],
     queryFn: async () => {
-      const r = await api.get<StudioAvailability | null>(
+      const r = await api.get<{ data: StudioAvailability }>(
         `/studios/${studioId}/availability`
       )
-      return r.data
+      return r.data.data
     },
     enabled: Boolean(studioId),
     staleTime: 0,
